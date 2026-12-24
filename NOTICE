@@ -1,0 +1,20 @@
+The original work is copyright 2026 Mark Watson and released under the
+MIT license in LICENSE.
+
+This distribution includes adaptations from the Formal Conjectures project,
+https://github.com/google-deepmind/formal-conjectures
+at 5f2098d5aa4410777edbbc2d49b5b8671eec7835.
+
+Copyright 2025, 2026 The Formal Conjectures Authors.
+The adapted material is licensed under the Apache License, Version 2.0.
+The full text is in FormalConjecturesForMathlib/LICENSE.
+
+FormalConjecturesForMathlib/Combinatorics/Basic.lean retains the two
+representation predicates from the upstream file of the same name.
+The imports were narrowed and the other declarations omitted.
+
+Challenge.lean and Solution.lean adapt FormalConjectures/GreensOpenProblems/27.lean.
+They retain the minimum, filter and theorem type, fill in the answer,
+change imports and omit the registry attributes and other questions.
+Solution.lean supplies the proof. HFold/Fidelity.lean uses the same
+minimum and filter internally, with a comparison to the natural minimum.

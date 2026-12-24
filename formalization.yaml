@@ -1,0 +1,90 @@
+version: "v0.4"
+project:
+  name: "The minimum size of a set with no unique sums"
+  description: >-
+    Along primes, the minimum size of a subset of the prime field with
+    at least two elements and no unique unordered pair sum is asymptotic to
+    half the square of the base-three logarithm of the prime. The lower
+    bound applies to every qualifying set. Doubles are allowed.
+  authors: ["Mark Watson"]
+  responsible_maintainers: ["Mark Watson"]
+  license: MIT
+classification:
+  arxiv: [math.CO, math.NT]
+  msc2020: [11B30, 11B13]
+sources:
+  - title: "The minimum size of a set with no unique sums"
+    authors: ["Mark Watson"]
+    type: preprint
+    relationship: formalizes
+    location: "GREEN27.pdf, Theorem 1"
+    note: "Local companion preprint. Section 9 identifies the Lean declarations."
+  - title: "The minimum size of sets with no unique sums"
+    authors: ["Zecheng Li"]
+    id: "https://doi.org/10.5281/zenodo.25440649"
+    type: preprint
+    relationship: adapts
+    location: "Theorem 1.1 and Corollary 8.2"
+    note: >-
+      We use Li's ternary construction for the upper bound. Li proves
+      quadratic order in general and the leading term for a restricted
+      family. Our lower bound does not assume a sumset representation.
+  - title: "A Second-Logarithm Lower Bound for Sets with No Unique Sums"
+    authors: ["Jiao-Long Cao", "Ye Yuan"]
+    id: "https://arxiv.org/abs/2608.06728"
+    type: preprint
+    relationship: background
+    location: "Theorems 1.1 and 1.3"
+    note: "Theorem 1.3 already gives the upper coefficient one half."
+  - title: "100 open problems"
+    authors: ["Ben Green"]
+    id: "https://people.maths.ox.ac.uk/greenbj/papers/open-problems.pdf#problem.27"
+    type: preprint
+    relationship: background
+    location: "Problem 27"
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-conjectures/blob/5f2098d5aa4410777edbbc2d49b5b8671eec7835/FormalConjectures/GreensOpenProblems/27.lean"
+    relationship: adapts
+    note: "The real infimum, prime filter, pair predicates and target come from this revision. See NOTICE."
+  - id: "https://github.com/mkwatson/green27-short-proof/tree/5d62379ad401a3ed2854c895eccb30aefffa9b7e"
+    relationship: builds-on
+    note: "The preliminary bound on the size of the input uses the earlier quadratic lower bound."
+  - id: "https://github.com/lang1lang1/Green-Problem-27"
+    relationship: other
+    note: "Li's formalization of the quadratic order and restricted result."
+status:
+  scope: >-
+    The solution proves the asymptotic equivalent requested in Problem 27.
+    The comparison module Challenge has one intentional proof placeholder.
+    The solution and its imports have none in project code.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Classical.choice, Quot.sound]
+automation:
+  methods:
+    - method: agent
+      framework: OpenAI Codex
+      tool_setup: "Mathematical argument, Lean proofs, independent replay and preparation of the paper."
+  notes: "Mark Watson directed the project."
+fidelity:
+  divergences: >-
+    The upstream answer is filled in. We narrow the imports and omit
+    registry attributes and unrelated results. The theorem type and
+    direction are unchanged. For p = 2 the real infimum is zero and is not
+    attained. For primes at least three it agrees with the natural minimum.
+    The paper uses subsequences and Lean uses finite estimates.
+review:
+  status: agent-reviewed
+  notes: >-
+    An independent agent compared the source proof with the upstream
+    statement and replayed its export with Lean and Nanoda before pruning.
+    The release uses Lean 4.35.0 and Mathlib at revision 56a0058.
+    No human review is claimed.
+alignment:
+  namespace: Green27
+  statements:
+    - source: "GREEN27.pdf, Theorem 1"
+      lean: Green27.green_27.equivalent
+      module: Solution
+      status: proved
+      note: "Green27.Referee.unrestricted_lower supplies the setwise bound."

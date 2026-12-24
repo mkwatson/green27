@@ -1,0 +1,32 @@
+name = "green27"
+version = "0.1.0"
+defaultTargets = ["Solution"]
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.35.0"
+
+[[lean_lib]]
+name = "SpotProgram"
+
+[[lean_lib]]
+name = "ThreeReps"
+
+[[lean_lib]]
+name = "CollisionWalk"
+
+[[lean_lib]]
+name = "HFold"
+
+[[lean_lib]]
+name = "Staircase"
+
+[[lean_lib]]
+name = "FormalConjecturesForMathlib"
+
+[[lean_lib]]
+name = "Solution"
+
+[[lean_lib]]
+name = "Challenge"

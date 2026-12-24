@@ -9,6 +9,8 @@ $$
 
 The [paper](GREEN27.pdf) gives the proof and a guide to the Lean declarations. It is also available in [Markdown](GREEN27.md) and [LaTeX](GREEN27.tex).
 
+The [inverse theorem](INVERSE.md) shows that every near-minimizer is close to a translate of $C+C$ for a progression-free subset $C$ of the original set.
+
 ## Verification
 
 With Lean and Mathlib 4.35.0, run

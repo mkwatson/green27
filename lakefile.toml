@@ -1,6 +1,6 @@
 name = "green27"
 version = "0.1.0"
-defaultTargets = ["Solution"]
+defaultTargets = ["Solution", "Stability"]
 
 [[require]]
 name = "mathlib"
@@ -27,6 +27,9 @@ name = "FormalConjecturesForMathlib"
 
 [[lean_lib]]
 name = "Solution"
+
+[[lean_lib]]
+name = "Stability"
 
 [[lean_lib]]
 name = "Challenge"

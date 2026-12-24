@@ -1,79 +1,97 @@
 # Stability for Green's Problem 27
 
-As $p$ grows, every asymptotically minimal set $A$ with no unique sums differs from a translated sumset $t+C+C$ in only $o(|A|)$ elements. The base $C$ lies in $A$ and contains no nonconstant three-term arithmetic progression.
+Let $p$ be an odd prime and put $T=\log_3 p$. Call $A\subseteq\mathbb F_p$ admissible if $|A|\ge 2$ and each element of $A+A$ has at least two distinct unordered representations. A double counts as one representation. Write $m(p)$ for the least size of an admissible set.
 
-Let $p$ be an odd prime and put $T=\log_3 p$. Call $A\subseteq\mathbb F_p$ admissible if $|A|\ge 2$ and every sum in $A+A$ has at least two distinct unordered representations. A double counts once. Write $m(p)$ for the least admissible size. We measure distance by symmetric difference, $d(A,S)=|A\triangle S|$, and write
+## Stability
 
-$$
-S_t(C)=t+C+C=\{t+u+v:u,v\in C\}.
-$$
-
-## Stability for near-minimizers
-
-For every $\varepsilon>0$ take $\delta=\min(\varepsilon/3200,1/1000)$. For all sufficiently large primes, every admissible $A$ with $|A|\le(1/2+\delta)T^2$ admits $C\subseteq A$ and $t\in\mathbb F_p$ such that
-
-$$
-(1-\varepsilon)T\le |C|\le(1+\varepsilon)T,\qquad
-d(A,S_t(C))\le\varepsilon T^2,\qquad
-|C+C|\ge(1/2-\varepsilon)T^2.
-$$
-
-Moreover, $2x=u+v$ in $C$ forces $x=u=v$.
-
-When $|A|=(1/2+o(1))T^2$, this leaves only $o(T^2)$ more unordered pairs in $C$ than distinct sums. Thus almost every pair in $C$ gives a unique sum, although no pair in $A$ does. See [stability](Stability.lean#L40).
-
-## Ternary relations
-
-Fix $0<\delta\le 1/1000$. For all sufficiently large primes, [minimum_inverse](Stability.lean#L27) gives the following conclusion for every minimizer. [The same conclusion](Stability/Ternary.lean#L159) holds for every admissible $A$ with $|A|\le(1/2+\delta)T^2$.
-
-There exist $X,W\subseteq\mathbb F_p$ with $X\subseteq W\cap A$ and a common translation $t$ such that
+**[Theorem](Stability.lean#L56) (proved in Lean).** Fix $\varepsilon>0$ and put $\delta=\min(\varepsilon/3200,1/1000)$. Let $p$ be sufficiently large in terms of $\varepsilon$. If $A$ is admissible and $|A|\le (1/2+\delta)T^2$, one can choose a progression-free set $C\subseteq A$ and $t\in\mathbb F_p$ such that
 
 $$
 \begin{aligned}
-(1-520\delta)T &\le |X|\le |W|\le(1+3\delta)T,\\
-d(A,S_t(X)) &\le 2080\delta T^2,\\
-d(A,S_t(W)) &\le 3200\delta T^2.
+(1-\varepsilon)T &\le |C|\le (1+\varepsilon)T,\\
+|A\triangle(t+C+C)| &\le \varepsilon T^2,\\
+|C+C| &\ge (1/2-\varepsilon)T^2.
 \end{aligned}
 $$
 
-At most $12\delta T$ points of $W$ are midpoints of nonconstant three-term progressions in $W$. For every $x\in X$ there are $u,v,w\in W$ with $u\ne x$ and
+Here $t+C+C=\{t+u+v:u,v\in C\}$ and $\triangle$ denotes symmetric difference. A set is progression-free if $2x=u+v$ among its elements implies $x=u=v$.
+
+**Consequence.** Suppose $A$ is admissible and $|A|/m(p)\to 1$ as $p\to\infty$. Then $|A|=(1/2+o(1))T^2$ by the [asymptotic formula](README.md). We can therefore choose $C$ and $t$ with $|C|\sim T$ and $|A\triangle(t+C+C)|=o(|A|)$.
+
+Almost every unordered pair in $C$ gives a unique sum in $C$, although no sum is unique in $A$. The number of unordered pairs exceeds the number of distinct sums by
+
+$$
+\binom{|C|+1}{2}-|C+C|=o(T^2).
+$$
+
+A sum with $r\ge 2$ representations contributes $r-1$ to the excess and accounts for at most $2(r-1)$ pairs.
+
+## Ternary relations
+
+**[Theorem](Stability/Ternary.lean#L171) (proved in Lean).** Fix $0<\delta\le 1/1000$ and let $p$ be sufficiently large in terms of $\delta$. Suppose $A$ is admissible and $|A|\le (1/2+\delta)T^2$. This includes [every minimizer](Stability.lean#L42).
+
+There are sets $X\subseteq W\subseteq\mathbb F_p$ and an element $t\in\mathbb F_p$ such that $X\subseteq A$ and
+
+$$
+\begin{aligned}
+(1-520\delta)T &\le |X|\le |W|\le (1+3\delta)T,\\
+|A\triangle(t+X+X)| &\le 2080\delta T^2,\\
+|A\triangle(t+W+W)| &\le 3200\delta T^2.
+\end{aligned}
+$$
+
+For each $x\in X$ there are $u,v,w\in W$ with $u\ne x$ and
 
 $$
 3x-u-v-w\in 7E.
 $$
 
-The same error set $E$ works for all $x$. Here $rF$ denotes a sum of $r$ copies of $F$, with $0F=\{0\}$. For some $B\subseteq\mathbb F_p$ and integers $L\ge 0$, $k\ge T/2$,
+The same error set $E$ works for every $x$. Write $rF$ for the sum of $r$ copies of $F$, with $0F=\{0\}$. For some $B\subseteq\mathbb F_p$ and integers $L\ge 0$ and $k\ge T/2$,
 
 $$
 E=L(\{0\}\cup B\cup(-B)),\qquad |kE|\le p^{2\delta}.
 $$
 
-[Removing those midpoints](Stability/Ternary.lean#L127) from $X$ leaves a progression-free base of size at least $(1-532\delta)T$. It remains open whether one can obtain exact ternary balance, with a nontrivial identity $3x=u+v+w$ for every point of a single base and all three summands in that base.
+At most $12\delta T$ points of $W$ are midpoints of nonconstant three-term progressions in $W$. [Deleting these points from $X$](Stability/Ternary.lean#L140) leaves a set $C$ of size at least $(1-532\delta)T$ with $|A\triangle(t+C+C)|\le 2104\delta T^2$. For $x\in C$, the equation $2x=u+v$ forces $u=v=x$ even when $u,v$ range over all of $W$.
 
-## Effective estimates
+**Open question.** Can one choose a single approximating base $C$ with exact ternary balance? This would require every $x\in C$ to satisfy $3x=u+v+w$ for some $u,v,w\in C$ with $u\ne x$.
 
-[The effective bounds](Stability/Remainder.lean) give
+## Effective bounds
 
-$$
--\rho(p)T^2\le m(p)-T^2/2\le 2T^{3/2}+70T.
-$$
-
-The upper bound holds for $T\ge256$. For the lower bound let $\ell(n)=\lfloor\log_2 n\rfloor$ for $n>0$, with $\ell(0)=0$. Put
+**Proved in Lean.** For $T\ge 256$ the [upper bound](Stability/Remainder.lean#L190) is
 
 $$
-H=\left\lfloor\frac{\ell(\lfloor(\ln p/875966)^2\rfloor)}{400}\right\rfloor,\qquad
-a=\max\left(0,\left\lfloor\frac{\ell(\ell(H))-10}{90}\right\rfloor\right),\qquad
-\rho(p)=\frac{600000a}{2^a}.
+m(p)-T^2/2\le 2T^{3/2}+70T.
 $$
 
-For $a\ge5000$ the [lower bound](Stability/Remainder.lean#L122) holds, and the [inverse theorem](Stability/Remainder.lean#L135) gives the [ternary conclusion](Stability/Ternary.lean#L106) for every admissible $A$ under the size cutoff whenever $\rho(p)\le\delta\le1/1000$. The rate [tends to zero](Stability.lean#L17). A matching second-order lower bound remains open.
+The lower bound uses integer logarithms. Let $\ell(n)=\lfloor\log_2 n\rfloor$ for $n>0$ and $\ell(0)=0$. Put
+
+$$
+\begin{aligned}
+H &= \left\lfloor\frac{\ell(\lfloor(\ln p/875966)^2\rfloor)}{400}\right\rfloor,\\
+a &= \max\left(0,\left\lfloor\frac{\ell(\ell(H))-10}{90}\right\rfloor\right),\\
+\rho(p) &= 600000a/2^a.
+\end{aligned}
+$$
+
+For $a\ge 5000$ the [lower bound](Stability/Remainder.lean#L141) is
+
+$$
+m(p)-T^2/2\ge -\rho(p)T^2.
+$$
+
+Under the same hypothesis, if $\rho(p)\le\delta\le 1/1000$, the [effective inverse theorem](Stability/Remainder.lean#L156) gives the [ternary relations](Stability/Ternary.lean#L118) for every admissible $A$ of size at most $(1/2+\delta)T^2$. The rate $\rho(p)$ [tends to zero](Stability.lean#L32).
+
+**Open question.** Is there a matching second-order lower bound for $m(p)$?
 
 ## Small primes
 
-An exhaustive search over $C\subseteq A$ and $t$ for each of the 286 affine classes in the [census through 103](https://github.com/mkwatson/green27-census) found only two exact fits with a progression-free base, at 3 and 61. None of the 286 sets meets the stability size cutoff above.
+**Numerical check.** The [census through 103](https://github.com/mkwatson/green27-census) contains 286 affine classes of minimizers. An exhaustive search over $C\subseteq A$ and $t\in\mathbb F_p$ found exactly two classes with $A=t+C+C$ and $C$ progression-free. Representatives at $p=3$ and $p=61$ have $t=0$ and bases $\{0,1\}$ and $\{0,1,3,21,55\}$ respectively.
 
-Only 12 classes satisfy the ternary conclusion even at $\delta=1/1000$. The statement for minimizers cannot hold at every odd prime. At $p=3$ the full field is minimal. With $\delta=1/1000$ the bounds force $|X|=|W|=1$, leaving no choice of $u\ne x$.
+None of the 286 classes meets the size cutoff even at $\delta=1/1000$. At that value only 12 satisfy the ternary conclusion.
+
+**Counterexample for small primes.** The conclusion for minimizers fails at $p=3$. The full field is minimal. In a two-element set the sum of the two distinct elements has only one unordered representation. In the full field each residue has two. With $\delta=1/1000$ the size bounds force $|X|=|W|=1$, so no $u\in W$ can differ from $x\in X$.
 
 ## Earlier work
 
-[Li](https://doi.org/10.5281/zenodo.25440649) proved quadratic order and the asymptotic for a restricted family. [Cao and Yuan](https://arxiv.org/abs/2608.06728) obtained the upper bound with leading coefficient $1/2$. A review of the literature through 24 December 2026 found no earlier stability theorem of this form.
+[Li](https://doi.org/10.5281/zenodo.25440649) proved quadratic order and the asymptotic formula for a restricted family. [Cao and Yuan](https://arxiv.org/abs/2608.06728) proved the upper bound with leading coefficient $1/2$. A review of the literature through 24 December 2026 found no earlier stability theorem of this form.

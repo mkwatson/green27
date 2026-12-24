@@ -9,7 +9,7 @@ $$
 
 The [paper](GREEN27.pdf) gives the proof and a guide to the Lean declarations. It is also available in [Markdown](GREEN27.md) and [LaTeX](GREEN27.tex).
 
-The [inverse theorem](INVERSE.md) shows that every near-minimizer is close to a translate of $C+C$ for a progression-free subset $C$ of the original set.
+If $A$ has no unique sums and $|A|\sim m(p)$, the [inverse theorem](INVERSE.md) gives a progression-free subset $C\subseteq A$ such that $A$ differs from a translate of $C+C$ in $o(|A|)$ elements.
 
 ## Verification
 

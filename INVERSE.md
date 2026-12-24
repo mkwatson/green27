@@ -86,9 +86,7 @@ Under the same hypothesis, if $\rho(p)\le\delta\le 1/1000$, the [effective inver
 
 ## Small primes
 
-**Numerical check.** The [census through 103](https://github.com/mkwatson/green27-census) contains 286 affine classes of minimizers. An exhaustive search over $C\subseteq A$ and $t\in\mathbb F_p$ found exactly two classes with $A=t+C+C$ and $C$ progression-free. Representatives at $p=3$ and $p=61$ have $t=0$ and bases $\{0,1\}$ and $\{0,1,3,21,55\}$ respectively.
-
-None of the 286 classes meets the size cutoff even at $\delta=1/1000$. At that value only 12 satisfy the ternary conclusion.
+**Numerical check.** For small primes the structure is rarely exact. Among the minimizers we checked, an exhaustive search over $C\subseteq A$ and $t\in\mathbb F_p$ found $A=t+C+C$ with $C$ progression-free only at $p=3$ and $p=61$, with $t=0$ and bases $\{0,1\}$ and $\{0,1,3,21,55\}$. No small minimizer meets the size cutoff even at $\delta=1/1000$, so the theorem says nothing about them.
 
 **Counterexample for small primes.** The conclusion for minimizers fails at $p=3$. The full field is minimal. In a two-element set the sum of the two distinct elements has only one unordered representation. In the full field each residue has two. With $\delta=1/1000$ the size bounds force $|X|=|W|=1$, so no $u\in W$ can differ from $x\in X$.
 

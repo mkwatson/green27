@@ -56,33 +56,30 @@ At most $12\delta T$ points of $W$ are midpoints of nonconstant three-term progr
 
 **Open question.** Can one choose a single approximating base $C$ with exact ternary balance? This would require every $x\in C$ to satisfy $3x=u+v+w$ for some $u,v,w\in C$ with $u\ne x$.
 
+**[Obstruction](SECOND.md#the-rigid-core) (proved in Lean).** A particular core can satisfy all the approximate conditions with $X=W=C$ even though no point of $C$ has an exact replacement. The example leaves open the choice of another core.
+
 ## Effective bounds
 
-**Proved in Lean.** For $T\ge 256$ the [upper bound](Stability/Remainder.lean#L190) is
+**[Upper bounds](SECOND.md#upper-bounds) (proved in Lean).** Put $D=m(p)-T^2/2$. The [two-gap construction](Second/Upper.lean#L111) gives $D\le\sqrt 2\,T^{3/2}+70T$ for $T\ge256$. The [cyclic construction](Second/One.lean#L100) gives
 
 $$
-m(p)-T^2/2\le 2T^{3/2}+70T.
+D\le T^{3/2}+3T^{5/4}+163T
+\qquad (\lfloor T\rfloor\ge160003).
 $$
 
-The lower bound uses integer logarithms. Let $\ell(n)=\lfloor\log_2 n\rfloor$ for $n>0$ and $\ell(0)=0$. Put
+**[Lower bound and inverse theorem](Second/Lower/Remainder.lean#L112-L138) (proved in Lean).** Let $\ell(n)=\lfloor\log_2 n\rfloor$ for $n>0$ and $\ell(0)=0$. Put
 
 $$
 \begin{aligned}
 H &= \left\lfloor\frac{\ell(\lfloor(\ln p/875966)^2\rfloor)}{400}\right\rfloor,\\
-a &= \max\left(0,\left\lfloor\frac{\ell(\ell(H))-10}{90}\right\rfloor\right),\\
-\rho(p) &= 600000a/2^a.
+b &= \max(0,\ell(\ell(H))-1552),\\
+\rho(p) &= 600000b/2^b.
 \end{aligned}
 $$
 
-For $a\ge 5000$ the [lower bound](Stability/Remainder.lean#L141) is
+For $b\ge5000$ we have $D\ge-\rho(p)T^2$. Under the same hypothesis, if $\rho(p)\le\delta\le 1/1000$, the [ternary relations](Stability/Ternary.lean#L118) hold for every admissible $A$ of size at most $(1/2+\delta)T^2$. The rate $\rho(p)$ [tends to zero](Second/Lower/Remainder.lean#L146). See [the argument with a common denominator](SECOND.md#effective-lower-bound) for the improvement over the [earlier estimate](Stability/Remainder.lean).
 
-$$
-m(p)-T^2/2\ge -\rho(p)T^2.
-$$
-
-Under the same hypothesis, if $\rho(p)\le\delta\le 1/1000$, the [effective inverse theorem](Stability/Remainder.lean#L156) gives the [ternary relations](Stability/Ternary.lean#L118) for every admissible $A$ of size at most $(1/2+\delta)T^2$. The rate $\rho(p)$ [tends to zero](Stability.lean#L32).
-
-**Open question.** Is there a matching second-order lower bound for $m(p)$?
+**Open question.** What is the order of $D$ for the unrestricted minimum? Even its eventual sign is unknown.
 
 ## Small primes
 

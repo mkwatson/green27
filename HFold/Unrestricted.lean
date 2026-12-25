@@ -118,7 +118,8 @@ theorem unrestricted_lower (ε : ℝ) (he : 0 < ε) :
   · have nus := (Fidelity.same_pairs A).mp ok
     have lo := Color.prime_lower_explicit p hp A (card_pos.mp (by omega)) nus
     obtain ⟨_, H⟩ := fit A.card lo hi
-    exact finite_lower hp sz ok he H
+    let _ : NeZero p := ⟨hp.ne_zero⟩
+    exact finite_lower (zmod_minFac hp) sz ok he H
   exact le_trans (mul_le_of_le_one_left (sq_nonneg _) (by linarith only [he])) (not_le.mp hi).le
 
 theorem minimum_lower (ε : ℝ) (he : 0 < ε) :

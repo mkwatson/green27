@@ -17,28 +17,27 @@ noncomputable section
 set_option Elab.async false
 set_option maxRecDepth 4096
 set_option maxHeartbeats 800000
-variable {p : ℕ} {A V W Z S U P Q : Finset (ZMod p)} {e i r : ℕ}
+variable {G : Type*} [AddCommGroup G] [DecidableEq G] [Finite G]
+variable {p : ℕ} {A V W Z S U P Q : Finset G} {e i r : ℕ}
   {ε : ℝ} {C : Parameters}
 
-lemma Fits.safety [NeZero p] (H : C.Fits p A.card ε) (pr : p.Prime)
+lemma Fits.safety (H : C.Fits p A.card ε) (pr : (Nat.card G).minFac = p)
     (room : C.room i P.card e) : Safe A P e C.k := by
-  have : Fact p.Prime := ⟨pr⟩
   unfold Safe
-  rw [Nat.card_zmod, pr.minFac_eq]
-  have mul (u v : ℕ) (J : Finset (ZMod p)) : u • (v • J) = (u*v) • J :=
+  rw [pr]
+  have mul (u v : ℕ) (J : Finset G) : u • (v • J) = (u*v) • J :=
     (mul_smul u v J).symm
   rw [mul, mul]
   rw [mul_assoc]
   exact (Mixed.ways_bound P le_rfl _).trans_lt (H.safe _ _ _ room)
 
 /-- Both uses of absorption start with singles which need not be points of A. -/
-lemma Fits.remove (H : C.Fits p A.card ε) (pr : p.Prime) (nus : NoUniqueSums A)
+lemma Fits.remove (H : C.Fits p A.card ε) (pr : (Nat.card G).minFac = p) (nus : NoUniqueSums A)
     (room : C.room i P.card e) (time : i < 2*C.rounds+4)
     (cv : Covers A ((W+Z) ∪ V) P e) (z : 0 ∈ W) (wz : W ⊆ Z)
     (sz : Z.card ≤ C.seed) (sv : V.card ≤ C.seed) :
-    ∃ T : Finset (ZMod p), Z ⊆ T ∧ T.card ≤ Z.card+C.singles ∧
-      ∃ Q : Finset (ZMod p), ∃ r : ℕ, C.room (i+1) Q.card r ∧ Covers A (W+T) Q r := by
-  have : Fact p.Prime := ⟨pr⟩
+    ∃ T : Finset G, Z ⊆ T ∧ T.card ≤ Z.card+C.singles ∧
+      ∃ Q : Finset G, ∃ r : ℕ, C.room (i+1) Q.card r ∧ Covers A (W+T) Q r := by
   obtain ⟨S, sa, small, f⟩ := replace_names cv
   have css := small.trans sv
   have sub := (card_union_le Z S).trans (Nat.add_le_add sz css)
@@ -49,24 +48,23 @@ lemma Fits.remove (H : C.Fits p A.card ε) (pr : p.Prime) (nus : NoUniqueSums A)
   exact ⟨Z ∪ U, subset_union_left, (card_union_le _ _).trans (Nat.add_le_add_left su _),
     Q, r, H.advance _ _ _ _ _ time room (.singles st.2.2.2.1 st.2.2.2.2), g⟩
 
-lemma Fits.short (H : C.Fits p A.card ε) (pr : p.Prime) (ne : A.Nonempty)
+lemma Fits.short (H : C.Fits p A.card ε) (pr : (Nat.card G).minFac = p) (ne : A.Nonempty)
     (nus : NoUniqueSums A) (room : C.room i P.card e)
     (cv : Covers A V P e) (sv : V.card ≤ C.small) : False := by
-  have g : Exclude p C.k P.card e V.card (∅ : Finset (ZMod p)).card :=
+  have g : Exclude p C.k P.card e V.card (∅ : Finset G).card :=
     H.compress _ _ _ _ room sv
   apply g.false_of_cover pr ne nus H.order
   intro x hx
   obtain ⟨v, hv, f⟩ := cv _ hx
   exact mem_add.mpr ⟨_, hv, _, add_mem_add (Color.signed_zero _) f, by abel⟩
 
-lemma Fits.reduce (H : C.Fits p A.card ε) (pr : p.Prime) (ne : A.Nonempty)
+lemma Fits.reduce (H : C.Fits p A.card ε) (pr : (Nat.card G).minFac = p) (ne : A.Nonempty)
     (nus : NoUniqueSums A) (time : i+1 < 2*C.rounds+4) (room : C.room i P.card e)
     (seed : Covers A (V+V) P e) (zero : 0 ∈ V) (size : V.card ≤ C.seed)
     (sa : S ⊆ A) (f : Covers A S P (e+e)) :
     C.thin < S.card ∧
-    ∃ T : Finset (ZMod p), 0 ∈ T ∧ T.card ≤ C.cap ∧
-      ∃ Q : Finset (ZMod p), ∃ r : ℕ, C.room (i+2) Q.card r ∧ Covers A (T+T) Q r := by
-  have : Fact p.Prime := ⟨pr⟩
+    ∃ T : Finset G, 0 ∈ T ∧ T.card ≤ C.cap ∧
+      ∃ Q : Finset G, ∃ r : ℕ, C.room (i+2) Q.card r ∧ Covers A (T+T) Q r := by
   have pow := (Nat.mul_le_mul_left (7^C.j) (card_le_card sa)).trans H.many
   have seed' : Covers A (V+V) P (e+e) := by
     intro a ha

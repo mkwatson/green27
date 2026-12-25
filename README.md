@@ -24,6 +24,8 @@ Within the two-column family, the optimal error has order $T\log T$.
 
 **[Density theorem](DENSITY.md).** For every fixed real $C$, the primes with $D\le CT$ have relative density zero. Thus $D/T$ tends to infinity along almost all primes.
 
+**[Finite groups](GROUPS.md).** Let $G$ be abelian of order $N\ge 3$. As the least odd prime divisor $p$ of $N$ grows, I get $m(G)\sim \tfrac12(\log_3 p)^2$ for odd $N$ and $m(G)\sim 2\log_2 p$ for $N\equiv 2\pmod 4$. If $4\mid N$, the answer is four, or three if $3\mid N$.
+
 ## Verification
 
 With Lean and Mathlib 4.35.0, run

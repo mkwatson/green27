@@ -117,7 +117,8 @@ theorem effective_lower (hp : p.Prime) (p3 : 3 ≤ p) (ha : 5000 ≤ index p) :
   by_cases hi : (A.card : ℝ) ≤ T p ^ 2
   · have lo := Color.prime_lower_explicit p hp A (card_pos.mp (by omega)) nus
     obtain ⟨profile⟩ := (effective_fit hp ha lo hi).profile hp (card_pos.mp (by omega)) nus
-    have b := profile.lower hp hr (by omega : 2 ≤ A.card) ((Fidelity.same_pairs A).mpr nus)
+    let _ : NeZero p := ⟨hp.ne_zero⟩
+    have b := profile.lower (zmod_minFac hp) hr (by omega : 2 ≤ A.card) ((Fidelity.same_pairs A).mpr nus)
     change (1 / 2 - Dyadic.rate (index p)) * T p ^ 2 ≤ (A.card : ℝ) at b
     linarith only [b]
   linarith only [hi, mul_nonneg hr.le (sq_nonneg (T p)), sq_nonneg (T p)]
@@ -137,7 +138,7 @@ theorem effective_inverse (hp : p.Prime) (ha : 5000 ≤ index p)
     unfold Profile.scale
     have := log_pos (by norm_num : (1 : ℝ) < 3)
     gcongr
-  let H' : Profile A δ := { H with limit := H.limit.trans h }
+  let H' : Profile p A δ := { H with limit := H.limit.trans h }
   exact inverse_finite H' hp ne nus hd tiny size
 
 open Topology

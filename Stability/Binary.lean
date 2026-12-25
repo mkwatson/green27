@@ -68,7 +68,7 @@ private lemma binary_cost {G : Type*} [DecidableEq G] {U V : Finset G} (sub : U 
 set_option maxRecDepth 4096 in
 /-- Replacing a ternary digit by a binary one saves `log 3 - log 2`. The bound on the total
 saving limits the number of binary rules. -/
-lemma Profile.binary (H : Profile A δ) (hp : p.Prime) (ne : A.Nonempty) (nus : NoUniqueSums A)
+lemma Profile.binary (H : Profile p A δ) (hp : p.Prime) (ne : A.Nonempty) (nus : NoUniqueSums A)
     (near : (1 - δ) * Profile.scale A.card ≤ log p / log 3)
     (rules : ∀ a ∈ H.Y, Rule H.V H.B 3 (outer H.r) a)
     (le : H.V.card * log 3 ≤ price A H.V H.Y H.m H.t) :

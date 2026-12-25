@@ -13,7 +13,8 @@ open scoped Pointwise Classical
 namespace Green27.Catch
 open Half Tableaux
 noncomputable section
-variable {n t p : ℕ} {A : Finset (ZMod p)}
+variable {G : Type*} [AddCommGroup G] [DecidableEq G] [Finite G]
+variable {n t p : ℕ} {A : Finset G}
 private lemma dyadic (d : ℕ) (h : 12 ≤ d) : (d+1)*200 < 2^d := by
   induction d, h using Nat.le_induction with
   | base => decide
@@ -41,9 +42,11 @@ lemma bit_scale (hl : 4096 ≤ Nat.log 2 n) (np : n ≠ 0) :
 
 set_option exponentiation.threshold 4096 in
 /-- Uniform cover at the bit length of the input cardinality. -/
-theorem bit_cover (pr : p.Prime) (nus : NoUniqueSums A) (size : 2^4096 ≤ A.card) :
+theorem bit_cover (pr : (Nat.card G).minFac = p) (nus : NoUniqueSums A) (size : 2^4096 ≤ A.card)
+    (small : ∀ Q : Finset G, (Q.card*(bits A.card)^5)^2 ≤ 600008^2*A.card →
+      (((1+A.card)*2^(6*(bits A.card)^4)) • signed Q).card < p) :
     let t := bits A.card
-    ∃ B P : Finset (ZMod p), ∃ j : ℕ,
+    ∃ B P : Finset G, ∃ j : ℕ,
       B.card^2 ≤ 16*A.card*t^200 ∧ (P.card*t^5)^2 ≤ 600008^2*A.card ∧
       (j*t)^2 ≤ 9000000^2*A.card ∧
       ((2^(6*t^4) : ℕ) • signed P).card ≤ 2^j ∧
@@ -51,7 +54,7 @@ theorem bit_cover (pr : p.Prime) (nus : NoUniqueSums A) (size : 2^4096 ≤ A.car
   obtain ⟨ht, lo, lg⟩ := bit_scale (n := A.card) (Nat.le_log_of_pow_le
       (by decide : 1 < 2) size)
       (Nat.ne_of_gt (lt_of_lt_of_le (pow_pos (by decide : 0 < (2:ℕ)) _) size))
-  exact poly_cover pr nus ht lo lg
+  exact poly_cover pr nus ht lo lg small
 
 end
 end Green27.Catch

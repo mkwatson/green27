@@ -39,7 +39,11 @@ lemma one_mark (pr : p.Prime) (den : 6 ^ h < p) (m : x ∈ divisions B h) :
   obtain ⟨b, hb, rfl⟩ := mem_image.mp hx
   have le : j ≤ 6 ^ h := Nat.le_of_lt_succ (mem_range.mp hj)
   by_cases eq : j = 0
-  · rw [eq, Nat.cast_zero, inv_zero, zero_mul]; exact Cost.zero _ _
+  · have bad : ¬ (Nat.card (ZMod p)).Coprime 0 := by
+      rw [Nat.card_zmod, Nat.coprime_zero_right]
+      exact pr.ne_one
+    rw [eq, undo, dite_eq_right bad, AddMonoidHom.zero_apply]
+    exact Cost.zero _ _
   have pos : 0 < j := Nat.pos_of_ne_zero eq
   have fact (s : ℕ) (lt : s < p) : (s.factorial : ZMod p) ≠ 0 := by
     induction s with
@@ -61,7 +65,10 @@ lemma one_mark (pr : p.Prime) (den : 6 ^ h < p) (m : x ∈ divisions B h) :
     rw [mul_assoc, inv_mul_cancel₀ d, mul_one]
     rw [cast, inv_mul_cancel_left₀ jn]
   have u : ((common h : ZMod p)⁻¹ * b) ∈ scaled B h := mem_image_of_mem _ hb
-  rw [id]
+  have cop := Nat.coprime_of_lt_minFac eq ((le.trans_lt den).trans_eq (zmod_minFac pr).symm)
+  have div := undo_apply j cop ((j : ZMod p)⁻¹ * b)
+  rw [nsmul_eq_mul, mul_inv_cancel_left₀ jn] at div
+  rw [div, id]
   exact Cost.up (P := scaled B h) (r := k)
     (nsmul_mem_nsmul (Color.mem_signed u)) Subset.rfl kl
 

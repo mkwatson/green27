@@ -266,7 +266,7 @@ The same rate works in the [effective inverse theorem](INVERSE.md#effective-boun
 
 **Proof idea.** The descent in the inverse theorem tests multiples up to $6^h$ at depth $h$. After packing nearby points it must represent errors using marks of the form $x/j$ for $1\le j\le6^h$. Keeping a copy of the alphabet for each divisor costs a factor of up to $6^h$ in the bound for its size at each restart.
 
-Instead set $F=(6^h)!$. Since $6^h<p$, every factor is a unit modulo $p$. Write $x/j$ as a sum of $F/j$ copies of $x/F$. Padding with zeros converts a signed word of length $r$ to one of length $rF$ over a [single rescaled alphabet](Second/Lower/Clearing.lean#L69). The number of marks does not increase. The cost in the base-two logarithm of one plus the word length is at most $\log_2 F\le3h6^h$.
+Instead set $F=(6^h)!$. Since $6^h<p$, every factor is a unit modulo $p$. Write $x/j$ as a sum of $F/j$ copies of $x/F$. Padding with zeros converts a signed word of length $r$ to one of length $rF$ over a [single rescaled alphabet](Second/Lower/Clearing.lean#L76). The number of marks does not increase. The cost in the base-two logarithm of one plus the word length is at most $\log_2 F\le3h6^h$.
 
 The [descent](Second/Lower/Descent.lean#L131) applies this change to the entire cover. For an input of size $n$, put $t=\lfloor\ell(n)/400\rfloor$. The [parameters](Second/Lower/Powers.lean) use $h=2^{b+1024}$ and at most $2^{b+1536}$ reductions. At step $i$ the [reserve](Second/Lower/Reserves.lean) bounds the number of marks by $M_i2^{200t}/t^5$ and the base-two logarithm of one plus the radius by $M_it^4$, where
 

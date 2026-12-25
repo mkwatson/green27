@@ -19,7 +19,7 @@ set_option Elab.async false
 set_option maxRecDepth 4096
 set_option maxHeartbeats 650000
 
-theorem finite_lower {p : ℕ} (hp : p.Prime) {A : Finset (ZMod p)}
+theorem finite_lower {G : Type*} [AddCommGroup G] [DecidableEq G] [Finite G] {p : ℕ} (hp : (Nat.card G).minFac = p) {A : Finset G}
     (size : 2 ≤ A.card) (ok : HasNoUniqueRepresentation A)
     {ε : ℝ} (he : 0 < ε) {C : Parameters} (H : C.Fits p A.card ε) :
     (1/2-ε)*(log p/log 3)^2 ≤ (A.card:ℝ) := by

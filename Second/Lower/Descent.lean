@@ -48,7 +48,7 @@ lemma ScaledFits.finish (H : C.ScaledFits p A.card ε) (pr : p.Prime) (room : C.
     (far : Far V Y B (outer (level A.card e)) C.h)
     (few : (V \ Y).card ≤ C.bad + C.weakLimit) (ne : Y.Nonempty)
     (deg : ∀ a ∈ Y, loss C.m < (neighbors A P Y e a).card) :
-    Nonempty (Profile A ε) := by
+    Nonempty (Profile p A ε) := by
   have : Fact p.Prime := ⟨pr⟩
   rw [card_sdiff_of_subset tests.good] at few
   obtain ⟨j, w, q, hw, sv, ctr, a, b⟩ := H.account _ _ _ _ _ _ room size
@@ -88,15 +88,15 @@ set_option maxRecDepth 8192 in
 lemma ScaledFits.step (H : C.ScaledFits p A.card ε) (pr : p.Prime) (ne : A.Nonempty)
     (nus : NoUniqueSums A) (room : C.room i P.card e) (time : i + 1 < 2 * C.rounds + 4)
     (cv : Covers A (V + V) P e) (z : 0 ∈ V) (sz : V.card ≤ C.cap) :
-    Nonempty (Profile A ε) ∨
+    Nonempty (Profile p A ε) ∨
       ∃ W : Finset (ZMod p), 0 ∈ W ∧ W.card + C.save < V.card ∧
         ∃ j ≤ i + 2, ∃ Q : Finset (ZMod p), ∃ r : ℕ, C.room j Q.card r ∧ Covers A (W + W) Q r := by
   have : Fact p.Prime := ⟨pr⟩
   obtain ⟨D, Q, B, pb, l, test⟩ := H.prepare P e z sz
-  rcases packing_far pr H.denom pb cv (level A.card e) C.save with
+  rcases packing_far (zmod_minFac pr) H.denom pb cv (level A.card e) C.save with
     ⟨Y, yv, few, nz, iso, far⟩ | ⟨U, u, cut, _, cov⟩
   · have T := test _ yv nz iso
-    have ex := exchanges pr nus cv ((Mixed.ways_bound P le_rfl _).trans_lt (H.tiny _ _ _ room))
+    have ex := exchanges (zmod_minFac pr) nus cv ((Mixed.ways_bound P le_rfl _).trans_lt (H.tiny _ _ _ room))
     have row := rows nus cv H.order ((Nat.le_add_right _ _).trans
         (levels A.card e).1) (H.safety pr room)
     obtain ⟨I, iy, clean, high⟩ := T.prune ex row (H.dense pr ne nus room time cv z sz yv few)
@@ -129,10 +129,10 @@ lemma ScaledFits.step (H : C.ScaledFits p A.card ε) (pr : p.Prime) (ne : A.None
 
 /-- The rescaled descent produces a profile at the prescribed precision. -/
 theorem ScaledFits.profile (H : C.ScaledFits p A.card ε) (pr : p.Prime)
-    (ne : A.Nonempty) (nus : NoUniqueSums A) : Nonempty (Profile A ε) := by
+    (ne : A.Nonempty) (nus : NoUniqueSums A) : Nonempty (Profile p A ε) := by
   have go (j i : ℕ) (time : i + 2 * j ≤ 2 * C.rounds + 2) (V P : Finset (ZMod p)) (r : ℕ)
       (room : C.room i P.card r) (cv : Covers A (V + V) P r) (z : 0 ∈ V)
-      (sv : V.card ≤ C.cap) (bound : V.card ≤ j * (C.save + 1)) : Nonempty (Profile A ε) := by
+      (sv : V.card ≤ C.cap) (bound : V.card ≤ j * (C.save + 1)) : Nonempty (Profile p A ε) := by
     induction j generalizing i V P r with
     | zero =>
       have := card_pos.mpr (show V.Nonempty from ⟨_, z⟩)
@@ -143,7 +143,9 @@ theorem ScaledFits.profile (H : C.ScaledFits p A.card ε) (pr : p.Prime)
       · exact done'
       rw [Nat.succ_mul] at bound
       exact ih l (by omega) W Q e s h w (by omega) (by omega)
-  obtain ⟨B, P, _, size, marks, _, _, cv⟩ := Catch.bit_cover pr nus H.large
+  let _ : NeZero p := ⟨pr.ne_zero⟩
+  obtain ⟨B, P, _, size, marks, _, _, cv⟩ := Catch.bit_cover (zmod_minFac pr) nus H.large
+    (fun Q h => (Mixed.ways_bound Q le_rfl _).trans_lt (H.tiny _ _ _ (H.initial _ h)))
   have z : 0 ∈ insert 0 B := mem_insert_self _ _
   have seed : Covers A (insert 0 B + insert 0 B) P (2 ^ (6 * (Catch.bits A.card) ^ 4)) := by
     intro x hx

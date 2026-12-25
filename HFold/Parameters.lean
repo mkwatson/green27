@@ -110,24 +110,25 @@ structure Fits (p n : ℕ) (ε : ℝ) : Prop where
       val < log ((C.k+C.k).choose C.k) ∧ val ≤ (1+ε)*√(2*(n:ℝ))*log 3
 end Parameters
 
-variable {p : ℕ} {A V W P : Finset (ZMod p)} {e k : ℕ}
+variable {G : Type*} [AddCommGroup G] [DecidableEq G] [Finite G]
+variable {p : ℕ} {A V W P : Finset G} {e k : ℕ}
 
 lemma Exclude.false_of_cover (h : Exclude p k P.card e V.card W.card)
-    (pr : p.Prime) (ne : A.Nonempty) (nus : NoUniqueSums A) (hk : 0 < k)
+    (pr : (Nat.card G).minFac = p) (ne : A.Nonempty) (nus : NoUniqueSums A) (hk : 0 < k)
     (cv : A ⊆ V + (signed W + (e • signed P))) : False := by
-  have : Fact p.Prime := ⟨pr⟩
   obtain ⟨j, a, q, ha, hv, t, s⟩ := h
   have z : 0 ∈ signed W + (e • signed P) := by
     simpa using add_mem_add (Color.signed_zero W) (Cost.zero P e)
   have sym : -(signed W + (e • signed P)) = signed W + (e • signed P) := by
     rw [neg_add, ← neg_nsmul, Color.symm, Color.symm]
   obtain ⟨D, cD, lo⟩ := Relative.compress ne nus hk ha z sym cv hv t
-  rw [Nat.card_zmod, pr.minFac_eq, nsmul_add, nsmul_add, ← mul_nsmul, mul_comm e] at lo
+  rw [pr, nsmul_add, nsmul_add, ← mul_nsmul, mul_comm e] at lo
   apply s.not_ge
   exact lo.trans (card_add_le.trans (Nat.mul_le_mul (card_add_le.trans (Nat.mul_le_mul
     (Mixed.ways_bound W le_rfl _) (Mixed.ways_bound P le_rfl _))) (Mixed.ways_bound D cD _)))
 
-lemma four_card (V : Finset (ZMod p)) : (4 • V).card ≤ V.card^4 := by
+omit [Finite G] in
+lemma four_card (V : Finset G) : (4 • V).card ≤ V.card^4 := by
   have h (j : ℕ) : (j • V).card ≤ V.card^j := by
     induction j with
     | zero => simp
@@ -136,7 +137,8 @@ lemma four_card (V : Finset (ZMod p)) : (4 • V).card ≤ V.card^4 := by
       exact card_add_le.trans (Nat.mul_le_mul_right _ ih)
   exact h 4
 
-lemma Parameters.card {C : Parameters} {U J : Finset (ZMod p)} {n v : ℕ}
+omit [Finite G] in
+lemma Parameters.card {C : Parameters} {U J : Finset G} {n v : ℕ}
     (s : C.rowOK n v) (hu : U.card ≤ n) (hj : J.card ≤ v) :
     (U - 4 • J).card*C.d^5 < 4^C.q :=
   (Nat.mul_le_mul_right _ (card_sub_le.trans (Nat.mul_le_mul hu

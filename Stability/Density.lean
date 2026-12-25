@@ -123,12 +123,12 @@ namespace Profile
 variable {p : ℕ} {A : Finset (ZMod p)} {δ : ℝ}
 
 /-- Upper bound on the number of choices in the certificate apart from the radix digits. -/
-def auxCount (H : Profile A δ) :=
+def auxCount (H : Profile p A δ) :=
   chargeWays H.V.card H.B.card (overhead H.V H.Y H.m H.t + H.Y.card * threshold H.m / (H.t + 1))
     (outer H.r) H.d H.k H.j H.w H.q
 
 /-- The digit cost and the auxiliary choices together account for at least `log p`. -/
-lemma paid (H : Profile A δ) (hp : p.Prime) (ne : A.Nonempty) (nus : NoUniqueSums A)
+lemma paid (H : Profile p A δ) (hp : p.Prime) (ne : A.Nonempty) (nus : NoUniqueSums A)
     {W R : Finset (ZMod p)} {rad : ZMod p → ℕ} {z : ℝ}
     (F : Assignment A H.V H.Y H.B W R rad (outer H.r))
     (cr : R.card ≤ overhead H.V H.Y H.m H.t + H.Y.card * threshold H.m / (H.t + 1))
@@ -153,7 +153,7 @@ lemma paid (H : Profile A δ) (hp : p.Prime) (ne : A.Nonempty) (nus : NoUniqueSu
 def scale (n : ℕ) := √(2 * (n : ℝ))
 
 set_option maxRecDepth 4096 in
-private lemma sparse_bound (H : Profile A δ) (hp : p.Prime) (ne : A.Nonempty)
+private lemma sparse_bound (H : Profile p A δ) (hp : p.Prime) (ne : A.Nonempty)
     (nus : NoUniqueSums A) (ex : Exchanges A H.V H.P H.e) {I N : Finset (ZMod p)}
     (C : Cut A H.V H.Y H.P H.Q I N H.e H.r H.m) (many : loss H.m + H.t < I.card) :
     let z := (49 / 50 * √(allowance A H.Y H.m : ℝ) + (overhead H.V H.Y H.m H.t : ℝ)) * log 3
@@ -175,7 +175,7 @@ private lemma sparse_bound (H : Profile A δ) (hp : p.Prime) (ne : A.Nonempty)
 
 /-- Near the minimum, every row has almost full degree and every label in `Y` admits a ternary
 replacement. -/
-theorem dense (H : Profile A δ) (hp : p.Prime) (ne : A.Nonempty) (nus : NoUniqueSums A)
+theorem dense (H : Profile p A δ) (hp : p.Prime) (ne : A.Nonempty) (nus : NoUniqueSums A)
     (small : δ ≤ 1 / 500) (near : (1 - δ) * scale A.card ≤ log p / log 3) :
     (H.V.card : ℝ) ≤ (1 + δ) * scale A.card ∧
     (overhead H.V H.Y H.m H.t : ℝ) ≤ δ * scale A.card ∧
@@ -204,7 +204,8 @@ theorem dense (H : Profile A δ) (hp : p.Prime) (ne : A.Nonempty) (nus : NoUniqu
   have diff : (o : ℝ) ≤ δ * s := by linarith only [up, sl]
   have aux : log H.auxCount ≤ δ * s * log 3 := by
     linarith only [bill, mul_le_mul_of_nonneg_right sl l3.le, mul_nonneg op l3.le]
-  have ex := exchanges hp nus H.cover H.tiny
+  let _ : NeZero p := ⟨hp.ne_zero⟩
+  have ex := exchanges (zmod_minFac hp) nus H.cover H.tiny
   have big (a) (ha : a ∈ H.Y) : 2 * misses H.m < (neighbors A H.P H.Y H.e a).card :=
     lt_of_le_of_lt (by unfold loss budget cost; omega) (H.degree a ha)
   obtain ⟨I, N, C⟩ := H.tests.cut ex H.nonempty big

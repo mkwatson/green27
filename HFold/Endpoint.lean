@@ -125,15 +125,21 @@ set_option Elab.async false
 set_option maxRecDepth 4096
 set_option maxHeartbeats 650000
 
+lemma zmod_minFac {p : ℕ} (hp : p.Prime) : (Nat.card (ZMod p)).minFac = p := by
+  let _ : NeZero p := ⟨hp.ne_zero⟩
+  rw [Nat.card_zmod, hp.minFac_eq]
+
+variable {G : Type*} [AddCommGroup G] [DecidableEq G] [Finite G]
+
 /-- A finite sufficient condition on a cover. All the quantities in the
 numerical tests are specified before choosing any substitution or radix. -/
-structure Profile {p : ℕ} (A : Finset (ZMod p)) (ε : ℝ) where
-  V : Finset (ZMod p)
-  Y : Finset (ZMod p)
-  P : Finset (ZMod p)
-  D : Finset (ZMod p)
-  Q : Finset (ZMod p)
-  B : Finset (ZMod p)
+structure Profile (p : ℕ) (A : Finset G) (ε : ℝ) where
+  V : Finset G
+  Y : Finset G
+  P : Finset G
+  D : Finset G
+  Q : Finset G
+  B : Finset G
   e : ℕ
   r : ℕ
   m : ℕ
@@ -159,13 +165,12 @@ structure Profile {p : ℕ} (A : Finset (ZMod p)) (ε : ℝ) where
   binomial : totalPrice A V Y B m r t d k j w q < log ((k+k).choose k)
   limit : totalPrice A V Y B m r t d k j w q ≤ (1+ε)*√(2*(A.card:ℝ))*log 3
 
-variable {p : ℕ} {A : Finset (ZMod p)} {ε : ℝ}
+variable {p : ℕ} {A : Finset G} {ε : ℝ}
 
-theorem Profile.certify (H : Profile A ε) (hp : p.Prime) (nus : NoUniqueSums A) :
-    ∃ C : Mixed.Data (ZMod p), C.Valid A ∧ C.Efficient ε A.card := by
-  have : Fact p.Prime := ⟨hp⟩
+theorem Profile.certify (H : Profile p A ε) (hp : (Nat.card G).minFac = p) (nus : NoUniqueSums A) :
+    ∃ C : Mixed.Data G, C.Valid A ∧ C.Efficient ε A.card := by
   have rows' := rows nus H.cover H.order H.enough (by
-    rw [Nat.card_zmod, hp.minFac_eq]
+    rw [hp]
     exact H.small)
   have ex := exchanges hp nus H.cover H.tiny
   obtain ⟨C, c, hk, price⟩ := H.tests.certificate ex rows' H.cover H.nonempty H.degree
@@ -176,7 +181,7 @@ theorem Profile.certify (H : Profile A ε) (hp : p.Prime) (nus : NoUniqueSums A)
   have pos : 0 < (H.k+H.k).choose H.k := Nat.choose_pos (by omega)
   exact (price.trans_lt H.binomial).not_ge (log_le_log (Nat.cast_pos.mpr pos) (Nat.cast_le.mpr bad))
 
-theorem Profile.lower (H : Profile A ε) (hp : p.Prime) (positive : 0 < ε)
+theorem Profile.lower (H : Profile p A ε) (hp : (Nat.card G).minFac = p) (positive : 0 < ε)
     (size : 2 ≤ A.card) (ok : HasNoUniqueRepresentation A) :
     (1/2-ε)*(log p/log 3)^2 ≤ (A.card:ℝ) := by
   have nus := (Fidelity.same_pairs A).mp ok

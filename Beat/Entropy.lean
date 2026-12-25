@@ -95,7 +95,7 @@ end normal
 
 variable {p : ℕ} {δ : ℝ} {A : Finset (ZMod p)}
 
-private lemma entropy_bound (H : Profile A δ) (hp : p.Prime)
+private lemma entropy_bound (H : Profile p A δ) (hp : p.Prime)
     (ne : A.Nonempty) (nus : NoUniqueSums A)
     (rules : ∀ a ∈ H.Y, Rule H.V H.B 3 (outer H.r) a)
     (priceBound : H.V.card * log 3 ≤ price A H.V H.Y H.m H.t) :
@@ -144,7 +144,7 @@ private lemma entropy_bound (H : Profile A δ) (hp : p.Prime)
     simpa using cube_log H.V (by decide : 0 < 3)
   exact False.elim (H.binomial.not_ge (top.trans (add_le_add (cost.trans priceBound) le_rfl)))
 
-private lemma error_bound (H : Profile A δ) {s : ℕ} (hs : s ≤ H.V.card) :
+private lemma error_bound (H : Profile p A δ) {s : ℕ} (hs : s ≤ H.V.card) :
     ((2*s*outer H.r) • signed H.B).card ≤ H.auxCount := by
   let len := (H.k+H.k)*10^H.j
   let total := len+6*H.V.card+len
@@ -210,7 +210,7 @@ private lemma recenter (S : Finset G) (f : G → G) (a t : G) :
     abel
 end transport
 
-private lemma lift_parameters (H : Profile A δ) (ne : A.Nonempty)
+private lemma lift_parameters (H : Profile p A δ) (ne : A.Nonempty)
     (hd : 0 < δ) (tiny : δ ≤ 1 / 1000)
     (vu : (H.V.card : ℝ) ≤ (1 + δ) * Profile.scale A.card)
     (oh : (overhead H.V H.Y H.m H.t : ℝ) ≤ δ * Profile.scale A.card)
@@ -267,7 +267,7 @@ private lemma lift_parameters (H : Profile A δ) (ne : A.Nonempty)
 
 set_option maxRecDepth 16384 in
 /-- A dense profile forces many distinct ternary sums, even after lifting its labels. -/
-theorem digit_inverse_finite (H : Profile A δ) (hp : p.Prime)
+theorem digit_inverse_finite (H : Profile p A δ) (hp : p.Prime)
     (ne : A.Nonempty) (nus : NoUniqueSums A) (hd : 0 < δ) (tiny : δ ≤ 1 / 1000)
     (size : (A.card : ℝ) ≤ (1 / 2 + δ) * T p ^ 2) :
     ∃ C : Finset (ZMod p), ∃ t : ZMod p,
@@ -385,7 +385,8 @@ theorem digit_inverse (δ : ℝ) (hd : 0 < δ) (tiny : δ ≤ 1 / 1000) :
   have hi : (A.card : ℝ) ≤ (log p / log 3) ^ 2 :=
     size.trans (mul_le_of_le_one_left (sq_nonneg _) (by linarith))
   obtain ⟨_, fit'⟩ := fit A.card lo hi
-  obtain ⟨H⟩ := fit'.profile hp ne nus
+  let _ : NeZero p := ⟨hp.ne_zero⟩
+  obtain ⟨H⟩ := fit'.profile (zmod_minFac hp) ne nus
   exact digit_inverse_finite H hp ne nus hd tiny size
 
 end

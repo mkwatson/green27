@@ -61,7 +61,8 @@ lemma ScaledFits.short (H : C.ScaledFits p A.card ε) (pr : p.Prime) (ne : A.Non
     (cv : Covers A V P e) (sv : V.card ≤ C.small) : False := by
   have g : Exclude p C.k P.card e V.card (∅ : Finset (ZMod p)).card :=
     H.compress _ _ _ _ room sv
-  apply g.false_of_cover pr ne nus H.order
+  let _ : NeZero p := ⟨pr.ne_zero⟩
+  apply g.false_of_cover (zmod_minFac pr) ne nus H.order
   intro x hx
   obtain ⟨v, hv, f⟩ := cv _ hx
   exact mem_add.mpr ⟨_, hv, _, add_mem_add (Color.signed_zero _) f, by abel⟩
@@ -99,7 +100,7 @@ lemma ScaledFits.reduce (H : C.ScaledFits p A.card ε) (pr : p.Prime) (ne : A.No
   have avoid (bad : X.card ≤ C.thin ∨ C.cap < T.card) : False := by
     have g := H.product _ _ _ _ _ _ rd (ct.trans (Nat.add_le_add_right zv' _))
       (card_le_card wt) (card_le_card (st.1.trans sa)) prod bad
-    apply g.false_of_cover pr ne nus H.order
+    apply g.false_of_cover (zmod_minFac pr) ne nus H.order
     intro x hx
     obtain ⟨a, ha, h⟩ := f' _ hx
     obtain ⟨w, hw, t, ht, rfl⟩ := mem_add.mp ha

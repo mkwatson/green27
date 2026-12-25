@@ -55,14 +55,14 @@ lemma compare_square {G : Type*} [AddCommGroup G] [DecidableEq G] {A C : Finset 
 /-- The base-three logarithm of the modulus. -/
 def T (p : ℕ) : ℝ := log p / log 3
 
-private lemma log_le_total_price (H : Profile A δ) (hp : p.Prime) (ne : A.Nonempty)
+private lemma log_le_total_price (H : Profile p A δ) (hp : p.Prime) (ne : A.Nonempty)
     (nus : NoUniqueSums A) :
     log p ≤ totalPrice A H.V H.Y H.B H.m H.r H.t H.d H.k H.j H.w H.q := by
   have : Fact p.Prime := ⟨hp⟩
   have rows' := rows nus H.cover H.order H.enough (by
     rw [Nat.card_zmod, hp.minFac_eq]
     exact H.small)
-  have ex := exchanges hp nus H.cover H.tiny
+  have ex := exchanges (zmod_minFac hp) nus H.cover H.tiny
   obtain ⟨Z, v, hk, charge⟩ := H.tests.certificate ex rows' H.cover H.nonempty H.degree
     H.separation H.depth H.order H.width H.size H.contract H.t
   have l := Z.count ne nus v
@@ -72,7 +72,7 @@ private lemma log_le_total_price (H : Profile A δ) (hp : p.Prime) (ne : A.Nonem
     (charge.trans_lt H.binomial).not_ge (log_le_log (Nat.cast_pos.mpr pos') (Nat.cast_le.mpr g)))
   exact (log_le_log (Nat.cast_pos.mpr hp.pos) (Nat.cast_le.mpr top)).trans charge
 
-private lemma twice_order_ge (H : Profile A δ) (hp : p.Prime) (ne : A.Nonempty)
+private lemma twice_order_ge (H : Profile p A δ) (hp : p.Prime) (ne : A.Nonempty)
     (nus : NoUniqueSums A) : T p ≤ 2 * (H.k : ℝ) := by
   have pos : 0 < (H.k + H.k).choose H.k := Nat.choose_pos (by omega)
   have bin := (log_le_total_price H hp ne nus).trans H.binomial.le
@@ -84,7 +84,7 @@ private lemma twice_order_ge (H : Profile A δ) (hp : p.Prime) (ne : A.Nonempty)
   linarith only [lt]
 
 /-- Near the minimum, the scales `√(2 * A.card)` and `T p` agree up to a factor of `1 + δ`. -/
-lemma profile_scales (H : Profile A δ) (hp : p.Prime) (ne : A.Nonempty)
+lemma profile_scales (H : Profile p A δ) (hp : p.Prime) (ne : A.Nonempty)
     (nus : NoUniqueSums A) (hd : 0 < δ) (tiny : δ ≤ 1 / 1000)
     (size : (A.card : ℝ) ≤ (1 / 2 + δ) * T p ^ 2) :
     let s := Profile.scale A.card
@@ -103,7 +103,7 @@ lemma profile_scales (H : Profile A δ) (hp : p.Prime) (ne : A.Nonempty)
     ((log_le_total_price H hp ne nus).trans H.limit)
 
 /-- The auxiliary choices in the certificate bound the size of the iterated error set. -/
-lemma aux_size (H : Profile A δ) :
+lemma aux_size (H : Profile p A δ) :
     ((H.k * outer H.r) • signed H.B).card ≤ H.auxCount := by
   let L := (H.k + H.k) * 10 ^ H.j
   have le : H.k ≤ L := le_trans (Nat.le_add_right _ _)
@@ -129,7 +129,7 @@ def Shape (A : Finset (ZMod p)) (δ : ℝ) : Prop :=
     (∀ x ∈ Y, ∀ y ∈ V, x ≠ y → ¬ Cost B (2 * L) (x - y)) ∧
     T p ≤ 2 * (k : ℝ) ∧ log (((k * L) • signed B).card : ℝ) ≤ 2 * δ * log p
 
-private lemma lift_parameters (H : Profile A δ) (ne : A.Nonempty)
+private lemma lift_parameters (H : Profile p A δ) (ne : A.Nonempty)
     (hd : 0 < δ) (tiny : δ ≤ 1 / 1000)
     (vu : (H.V.card : ℝ) ≤ (1 + δ) * Profile.scale A.card)
     (oh : (overhead H.V H.Y H.m H.t : ℝ) ≤ δ * Profile.scale A.card)
@@ -187,7 +187,7 @@ private lemma lift_parameters (H : Profile A δ) (ne : A.Nonempty)
 set_option maxRecDepth 16384 in
 /-- A profile at the prescribed tolerance gives a translated sumset and ternary rules on its
 labels. -/
-theorem inverse_finite (H : Profile A δ) (hp : p.Prime)
+theorem inverse_finite (H : Profile p A δ) (hp : p.Prime)
     (ne : A.Nonempty) (nus : NoUniqueSums A) (hd : 0 < δ) (tiny : δ ≤ 1 / 1000)
     (size : (A.card : ℝ) ≤ (1 / 2 + δ) * T p ^ 2) : Shape A δ := by
   let s := Profile.scale A.card
@@ -264,7 +264,8 @@ theorem inverse (δ : ℝ) (hd : 0 < δ) (tiny : δ ≤ 1 / 1000) :
   have hi : (A.card : ℝ) ≤ (log p / log 3) ^ 2 :=
     size.trans (mul_le_of_le_one_left (sq_nonneg _) (by linarith))
   obtain ⟨_, fit'⟩ := fit A.card lo hi
-  obtain ⟨H⟩ := fit'.profile hp ne nus
+  let _ : NeZero p := ⟨hp.ne_zero⟩
+  obtain ⟨H⟩ := fit'.profile (zmod_minFac hp) ne nus
   exact inverse_finite H hp ne nus hd tiny size
 
 end

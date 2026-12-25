@@ -21,7 +21,7 @@ private def path (E : G → G → Prop) (V : Finset G) (a : G) : ℕ → G → P
   | 0, x => x = a ∨ x = 0
   | n+1, x => ∃ y ∈ V, E x y ∧ path E V a n y
 
-private lemma distances (E : G → G → Prop)
+lemma distances (E : G → G → Prop)
     (he : ∀ U ⊆ V, U.Nonempty → a ∉ U → 0 ∉ U → ∃ z ∈ U, ∃ b ∈ V, b ∉ U ∧ E z b) :
     ∃ f : G → ℕ, ∀ x ∈ V, x ≠ a → x ≠ 0 → ∃ y ∈ V, E x y ∧ f x = f y + 1 := by
   let H (x : G) (n : ℕ) := path E V a n x

@@ -29,17 +29,18 @@ def Exchanges (A V P : Finset G) (r : ℕ) :=
     occupied A P r (a+b) ∧ occupied A P r (c+e) ∧
     ¬ ((a+b=s ∧ c+e=t) ∨ (a+b=t ∧ c+e=s))
 
-private lemma orbit {A P : Finset (ZMod p)} (pr : p.Prime) (x y : ZMod p)
+variable [Finite G]
+
+private lemma orbit {A P : Finset G} (pr : (Nat.card G).minFac = p) (x y : G)
     (nx : occupied A P r x) (ny : occupied A P r y)
     (closed : Hankel.Closed (fibre A P r x) (fibre A P r y)) :
     p ≤ (((1+A.card)*r) • signed P).card := by
-  have : Fact p.Prime := ⟨pr⟩
   have sz : (1 • fibre A P r x).card < (1+A.card).choose 1 := by
     rw [one_nsmul, Nat.choose_one_right]
     have le : (fibre A P r x).card ≤ A.card := card_filter_le _ _
     omega
   have b := Hankel.orbit_order nx ny closed (by decide : 0 < 1) sz
-  rw [Nat.card_zmod, pr.minFac_eq, one_nsmul] at b
+  rw [pr, one_nsmul] at b
   have cv : Covers (fibre A P r y) {y} P r :=
     fun u hu => ⟨_, mem_singleton_self _, (mem_filter.mp hu).2⟩
   apply b.trans
@@ -55,7 +56,7 @@ private lemma orbit {A P : Finset (ZMod p)} (pr : p.Prime) (x y : ZMod p)
   intro _ _ _ _ e
   exact sub_left_inj.mp e
 
-lemma sum_exit {A V P : Finset (ZMod p)} (pr : p.Prime)
+lemma sum_exit {A V P : Finset G} (pr : (Nat.card G).minFac = p)
     (nus : NoUniqueSums A) (h : Covers A V P r)
     (small : (((1+A.card)*r) • signed P).card < p) :
     ∀ s t, occupied A P r s → occupied A P r t →
@@ -86,7 +87,7 @@ lemma sum_exit {A V P : Finset (ZMod p)} (pr : p.Prime)
   · exact no (.inl ⟨bu, bv⟩)
   · exact no (.inr ⟨bv, bu⟩)
 
-lemma exchanges {A V P : Finset (ZMod p)} (pr : p.Prime)
+lemma exchanges {A V P : Finset G} (pr : (Nat.card G).minFac = p)
     (nus : NoUniqueSums A) (h : Covers A (V+V) P r)
     (small : (((1+A.card)*r) • signed P).card < p) : Exchanges A V P r := by
   intro s t ns nt

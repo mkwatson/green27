@@ -94,15 +94,14 @@ def Efficient (ε : ℝ) (n : ℕ) :=
   C.bound < (C.k+C.k).choose C.k ∧
   log C.bound ≤ (1+ε)*√(2*(n:ℝ))*log 3
 
-theorem lower {p : ℕ} {A : Finset (ZMod p)} (hp : p.Prime)
-    (ne : A.Nonempty) (nus : NoUniqueSums A) (B : Data (ZMod p))
+theorem lower [Finite G] {p : ℕ} {A : Finset G} (hp : (Nat.card G).minFac = p)
+    (ne : A.Nonempty) (nus : NoUniqueSums A) (B : Data G)
     (v : B.Valid A) {ε : ℝ} (hε : 0 < ε) (small : B.Efficient ε A.card) :
     (1/2-ε)*(log p/log 3)^2 ≤ (A.card:ℝ) := by
-  have : Fact p.Prime := ⟨hp⟩
   have le := B.count ne nus v
-  rw [Nat.card_zmod, hp.minFac_eq, Relative.lower] at le
+  rw [hp, Relative.lower] at le
   have top : p ≤ B.bound := (min_le_iff.mp le).resolve_right (not_le.mpr small.1)
-  have hlog := (log_le_log (Nat.cast_pos.mpr hp.pos) (Nat.cast_le.mpr top)).trans small.2
+  have hlog := (log_le_log (Nat.cast_pos.mpr (show 0 < p by rw [← hp]; exact Nat.minFac_pos _)) (Nat.cast_le.mpr top)).trans small.2
   have h3 : 0 < log 3 := log_pos (by norm_num)
   have hsq := pow_le_pow_left₀ (div_nonneg (log_natCast_nonneg _) h3.le)
     ((div_le_iff₀ h3).mpr hlog) 2

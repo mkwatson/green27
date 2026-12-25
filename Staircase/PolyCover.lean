@@ -18,7 +18,8 @@ noncomputable section
 set_option maxHeartbeats 900000
 set_option maxRecDepth 4000
 
-variable {n t K p : ℕ} {A : Finset (ZMod p)}
+variable {G : Type*} [AddCommGroup G] [DecidableEq G] [Finite G]
+variable {n t K p : ℕ} {A : Finset G}
 
 lemma choose_scale (ht : 1000 ≤ t) (low : t^200 ≤ n) :
     ∃ K, 1 ≤ K ∧ n ≤ K^2*t^200 ∧ (K*t^100)^2 ≤ 4*n := by
@@ -108,15 +109,29 @@ lemma price {G : Type*} [AddCommGroup G] [DecidableEq G] (P : Finset G)
 
 /-- All sufficiently large sizes admit a square cover with common errors.
 The hypotheses on t hold, for instance, at the bit length of a large size. -/
-theorem poly_cover (pr : p.Prime) (nus : NoUniqueSums A)
-    (ht : 1000 ≤ t) (low : t^200 ≤ A.card) (lg : A.card < 2^t) :
-    ∃ B P : Finset (ZMod p), ∃ j : ℕ,
+theorem poly_cover (pr : (Nat.card G).minFac = p) (nus : NoUniqueSums A)
+    (ht : 1000 ≤ t) (low : t^200 ≤ A.card) (lg : A.card < 2^t)
+    (small : ∀ Q : Finset G, (Q.card*t^5)^2 ≤ 600008^2*A.card →
+      (((1+A.card)*2^(6*t^4)) • signed Q).card < p) :
+    ∃ B P : Finset G, ∃ j : ℕ,
       B.card^2 ≤ 16*A.card*t^200 ∧ (P.card*t^5)^2 ≤ 600008^2*A.card ∧
       (j*t)^2 ≤ 9000000^2*A.card ∧
       ((2^(6*t^4) : ℕ) • signed P).card ≤ 2^j ∧
       Covers A (B+B) P (2^(6*t^4)) := by
   obtain ⟨K, hk, up, sk⟩ := choose_scale ht low
-  obtain ⟨B, P, cb, cp, cv⟩ := square_cover pr nus ht hk up lg
+  have safe (Q : Finset G) (c : Q.card ≤ 4*(K*t^95)) :
+      (radius A.card t • signed Q).card < p := by
+    have h : (Q.card*t^5)^2 ≤ 600008^2*A.card := by
+      calc
+        _ ≤ (4*(K*t^95)*t^5)^2 := Nat.pow_le_pow_left (Nat.mul_le_mul_right _ c) _
+        _ = 4^2*(K*t^100)^2 := by ring
+        _ ≤ 4^2*(4*A.card) := Nat.mul_le_mul_left _ sk
+        _ ≤ _ := by omega
+    have l : radius A.card t ≤ 2^(6*t^4) :=
+      (Nat.le_mul_of_pos_left _ (by omega : 0 < 1+A.card)).trans (rad_orbit ht lg)
+    exact (card_le_card (nsmul_subset_nsmul (Subset.refl _) (Color.signed_zero Q)
+      (l.trans (Nat.le_mul_of_pos_left _ (by omega : 0 < 1+A.card))))).trans_lt (small Q h)
+  obtain ⟨B, P, cb, cp, cv⟩ := square_cover pr nus ht hk up lg safe
   obtain ⟨j, cj, price'⟩ := price P ht hk lg sk cp
   refine ⟨B, P, j, ?_, ?_, cj, price', ?_⟩
   · calc

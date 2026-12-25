@@ -13,17 +13,18 @@ namespace Green27.Catch
 open Finset Half Tableaux
 open scoped Pointwise Classical
 noncomputable section
-variable {p r k t : ℕ} {A V P : Finset (ZMod p)}
+variable {G : Type*} [AddCommGroup G] [DecidableEq G] [Finite G]
+variable {p r k t : ℕ} {A V P : Finset G}
 
 def length (n r : ℕ) := Net.reach n * r
 
-lemma Board.of_quiet (pr : p.Prime) (nus : NoUniqueSums A)
+lemma Board.of_quiet (pr : (Nat.card G).minFac = p) (nus : NoUniqueSums A)
     (ht : 1000 ≤ t) (hk : 1 ≤ k) (lower : 2*(k^2*t^199) ≤ V.card)
     (size : V.card ≤ k^2*t^200) (lg : V.card < 2^t)
     (sub : V ⊆ A) (cov : Covers A V P r) (st : Quiet V P (length A.card r) k t)
     (small : (((3*A.card+3)*r) • signed P).card < p) :
     ∃ Y, Board V P Y (length A.card r) k t := by
-  have : Fact p.Prime := ⟨pr⟩
+  let _ := Fintype.ofFinite G
   let E := r • signed P
   have h0 : 0 ∈ E := Cost.zero _ _
   have hn : -E = E := by unfold E; rw [← neg_nsmul, Color.symm]
@@ -46,7 +47,7 @@ lemma Board.of_quiet (pr : p.Prime) (nus : NoUniqueSums A)
     have sz : (1 • U).card < (1+A.card).choose 1 := by rw [one_nsmul, Nat.choose_one_right]; omega
     have b := Hankel.orbit_order (show U.Nonempty from ⟨_, Net.center h0 (sub hx) _⟩)
       (show W.Nonempty from ⟨_, Net.center h0 (sub hy) _⟩) cl (by decide : 0 < 1) sz
-    rw [Nat.card_zmod, pr.minFac_eq, one_nsmul] at b
+    rw [pr, one_nsmul] at b
     have cv : Covers W {y} P r := by
       intro u hu
       refine ⟨y, mem_singleton_self _, ?_⟩

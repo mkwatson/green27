@@ -18,10 +18,11 @@ noncomputable section
 set_option Elab.async false
 set_option maxRecDepth 4096
 set_option maxHeartbeats 850000
-variable {p : ℕ} {A V W Z S U P Q B Y D : Finset (ZMod p)} {e i r : ℕ}
+variable {G : Type*} [AddCommGroup G] [DecidableEq G] [Finite G]
+variable {p : ℕ} {A V W Z S U P Q B Y D : Finset G} {e i r : ℕ}
   {ε : ℝ} {C : Parameters}
 
-lemma Fits.dense (H : C.Fits p A.card ε) (pr : p.Prime) (ne : A.Nonempty)
+lemma Fits.dense (H : C.Fits p A.card ε) (pr : (Nat.card G).minFac = p) (ne : A.Nonempty)
     (nus : NoUniqueSums A) (room : C.room i P.card e) (time : i+1 < 2*C.rounds+4)
     (cv : Covers A (V+V) P e) (z : 0 ∈ V) (sz : V.card ≤ C.cap)
     (ys : Y ⊆ V) (vy : (V \ Y).card ≤ C.bad) :
@@ -35,21 +36,20 @@ lemma Fits.dense (H : C.Fits p A.card ε) (pr : p.Prime) (ne : A.Nonempty)
   exact big.not_ge (x.trans (cx.trans (Nat.add_le_add
     (sm.trans (Nat.mul_le_mul_right _ ((card_le_card ys).trans sz))) (Nat.mul_le_mul_left _ sz))))
 
-lemma Fits.finish (H : C.Fits p A.card ε) (pr : p.Prime) (room : C.room i P.card e)
+lemma Fits.finish (H : C.Fits p A.card ε) (pr : (Nat.card G).minFac = p) (room : C.room i P.card e)
     (cv : Covers A (V+V) P e) (size : V.card ≤ C.cap)
     (marks : B.card ≤ P.card+C.testCost)
     (tests : Tests A V Y P D Q B e (level A.card e) C.m)
     (far : Far V Y B (outer (level A.card e)) C.h)
     (few : (V \ Y).card ≤ C.bad+C.weakLimit) (ne : Y.Nonempty)
     (deg : ∀ a ∈ Y, loss C.m < (neighbors A P Y e a).card) :
-    Nonempty (Profile A ε) := by
-  have : Fact p.Prime := ⟨pr⟩
+    Nonempty (Profile p A ε) := by
   rw [card_sdiff_of_subset tests.good] at few
   obtain ⟨j, w, q, hw, sv, ctr, a, b⟩ := H.account _ _ _ _ _ _ room size
       (card_le_card tests.good) few marks
   have safe := H.safety pr room
   unfold Safe at safe
-  rw [Nat.card_zmod, pr.minFac_eq] at safe
+  rw [pr] at safe
   have tiny := (Mixed.ways_bound P le_rfl _).trans_lt (H.tiny _ _ _ room)
   refine ⟨⟨V, Y, P, D, Q, B, e, level A.card e, C.m, C.t, C.h,
       C.k, j, w, q, cv, tests, ne, deg, far,
@@ -61,9 +61,10 @@ lemma Fits.finish (H : C.Fits p A.card ε) (pr : p.Prime) (room : C.room i P.car
   rw [card_sdiff_of_subset tests.good]
   exact b
 
-lemma Fits.prepare (H : C.Fits p A.card ε) (P : Finset (ZMod p)) (e : ℕ)
+omit [Finite G] in
+lemma Fits.prepare (H : C.Fits p A.card ε) (P : Finset G) (e : ℕ)
     (zero : 0 ∈ V) (sv : V.card ≤ C.cap) :
-    ∃ D Q B : Finset (ZMod p), P ⊆ B ∧ B.card ≤ P.card+C.testCost ∧
+    ∃ D Q B : Finset G, P ⊆ B ∧ B.card ≤ P.card+C.testCost ∧
       ∀ Y ⊆ V, (∀ a ∈ Y, a ≠ 0) → (∀ a ∈ Y, Isolated V B (outer (level A.card e)) a) →
         Tests A V Y P D Q B e (level A.card e) C.m := by
   have t : (targets A V).card ≤ A.card+C.cap*C.cap :=
@@ -79,13 +80,12 @@ lemma Fits.prepare (H : C.Fits p A.card ε) (P : Finset (ZMod p)) (e : ℕ)
   exact ⟨D, Q, B, (pd.trans dq).trans qb, len, f⟩
 
 set_option maxRecDepth 8192 in
-lemma Fits.step (H : C.Fits p A.card ε) (pr : p.Prime) (ne : A.Nonempty)
+lemma Fits.step (H : C.Fits p A.card ε) (pr : (Nat.card G).minFac = p) (ne : A.Nonempty)
     (nus : NoUniqueSums A) (room : C.room i P.card e) (time : i+1 < 2*C.rounds+4)
     (cv : Covers A (V+V) P e) (z : 0 ∈ V) (sz : V.card ≤ C.cap) :
-    Nonempty (Profile A ε) ∨
-      ∃ W : Finset (ZMod p), 0 ∈ W ∧ W.card+C.save < V.card ∧
-        ∃ j ≤ i+2, ∃ Q : Finset (ZMod p), ∃ r : ℕ, C.room j Q.card r ∧ Covers A (W+W) Q r := by
-  have : Fact p.Prime := ⟨pr⟩
+    Nonempty (Profile p A ε) ∨
+      ∃ W : Finset G, 0 ∈ W ∧ W.card+C.save < V.card ∧
+        ∃ j ≤ i+2, ∃ Q : Finset G, ∃ r : ℕ, C.room j Q.card r ∧ Covers A (W+W) Q r := by
   obtain ⟨D, Q, B, pb, l, test⟩ := H.prepare P e z sz
   rcases packing_far pr H.denom pb cv (level A.card e) C.save with
     ⟨Y, yv, few, nz, iso, far⟩|⟨U, u, cut, marks, cov⟩
@@ -118,11 +118,11 @@ lemma Fits.step (H : C.Fits p A.card ε) (pr : p.Prime) (ne : A.Nonempty)
   exact .inr ⟨U, u, cut, i+1, by omega, _, _, H.advance _ _ _ _ _
       (by omega) room (.divide l marks), cov⟩
 
-theorem Fits.profile (H : C.Fits p A.card ε) (pr : p.Prime)
-    (ne : A.Nonempty) (nus : NoUniqueSums A) : Nonempty (Profile A ε) := by
-  have go (j i : ℕ) (time : i+2*j ≤ 2*C.rounds+2) (V P : Finset (ZMod p)) (r : ℕ)
+theorem Fits.profile (H : C.Fits p A.card ε) (pr : (Nat.card G).minFac = p)
+    (ne : A.Nonempty) (nus : NoUniqueSums A) : Nonempty (Profile p A ε) := by
+  have go (j i : ℕ) (time : i+2*j ≤ 2*C.rounds+2) (V P : Finset G) (r : ℕ)
       (room : C.room i P.card r) (cv : Covers A (V+V) P r) (z : 0 ∈ V)
-      (sv : V.card ≤ C.cap) (bound : V.card ≤ j*(C.save+1)) : Nonempty (Profile A ε) := by
+      (sv : V.card ≤ C.cap) (bound : V.card ≤ j*(C.save+1)) : Nonempty (Profile p A ε) := by
     induction j generalizing i V P r with
     | zero =>
       have := card_pos.mpr (show V.Nonempty from ⟨_, z⟩)
@@ -134,6 +134,7 @@ theorem Fits.profile (H : C.Fits p A.card ε) (pr : p.Prime)
       rw [Nat.succ_mul] at bound
       exact ih l (by omega) W Q e s h w (by omega) (by omega)
   obtain ⟨B, P, _, size, marks, _, _, cv⟩ := Catch.bit_cover pr nus H.large
+    (fun Q h => (Mixed.ways_bound Q le_rfl _).trans_lt (H.tiny _ _ _ (H.initial _ h)))
   have z : 0 ∈ insert 0 B := mem_insert_self _ _
   have seed : Covers A (insert 0 B + insert 0 B) P (2^(6*(Catch.bits A.card)^4)) := by
     intro x hx

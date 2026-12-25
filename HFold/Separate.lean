@@ -17,19 +17,39 @@ noncomputable section
 set_option Elab.async false
 set_option maxRecDepth 4096
 set_option maxHeartbeats 650000
-variable {p m e r t k d b h : ℕ} {A V Y P B Q : Finset (ZMod p)} {x : ZMod p}
+variable {G : Type*} [AddCommGroup G] [DecidableEq G] [Finite G]
+variable {p m e r t k d b h : ℕ} {A V Y P B Q : Finset G} {x : G}
 
-def divisions (B : Finset (ZMod p)) (h : ℕ) :=
-  (range (6^h+1)).biUnion fun j => B.image fun a => (j : ZMod p)⁻¹ * a
+/-- Invert multiplication by j where it is a permutation. The unused
+index zero may be assigned any additive map. -/
+def undo (G : Type*) [AddCommGroup G] (j : ℕ) : G →+ G :=
+  if h : (Nat.card G).Coprime j then
+    (AddEquiv.ofBijective (j • AddMonoidHom.id G) h.nsmul_right_bijective).symm.toAddMonoidHom
+  else 0
 
-lemma include_marks (B : Finset (ZMod p)) (h : ℕ) : B ⊆ divisions B h := by
+omit [DecidableEq G] [Finite G] in
+lemma undo_apply (j : ℕ) (h : (Nat.card G).Coprime j) (a : G) :
+    undo G j (j • a) = a := by
+  rw [undo, dite_eq_left h]
+  exact (AddEquiv.ofBijective (j • AddMonoidHom.id G) h.nsmul_right_bijective).symm_apply_apply a
+
+omit [DecidableEq G] [Finite G] in
+@[simp] lemma undo_one (a : G) : undo G 1 a = a := by
+  simpa using undo_apply 1 (Nat.coprime_one_right _) a
+
+def divisions (B : Finset G) (h : ℕ) :=
+  (range (6^h+1)).biUnion fun j => B.image fun a => undo G j a
+
+omit [Finite G] in
+lemma include_marks (B : Finset G) (h : ℕ) : B ⊆ divisions B h := by
   intro a ha
   have g : 0 < (6:ℕ)^h := by positivity
   exact mem_biUnion.mpr ⟨1, mem_range.mpr (by omega), mem_image.mpr ⟨_, ha, by simp⟩⟩
 
+omit [Finite G] in
 lemma div_cost (c : Cost B r x) {j : ℕ} (hj : j ≤ 6^h) :
-    Cost (divisions B h) r ((j : ZMod p)⁻¹ * x) := by
-  let f := fun a : ZMod p => (j : ZMod p)⁻¹ * a
+    Cost (divisions B h) r (undo G j x) := by
+  let f := fun a : G => undo G j a
   have map (a) (ha : a ∈ B) : f a ∈ divisions B h :=
     mem_biUnion.mpr ⟨j, mem_range.mpr (by omega), mem_image.mpr ⟨a, ha, rfl⟩⟩
   have inside (a) (ha : a ∈ signed B) : f a ∈ signed (divisions B h) := by
@@ -47,19 +67,19 @@ lemma div_cost (c : Cost B r x) {j : ℕ} (hj : j ≤ 6^h) :
   | succ r ih =>
     rw [succ_nsmul] at c ⊢
     obtain ⟨a, ha, u, hu, rfl⟩ := mem_add.mp c
-    rw [mul_add]
+    rw [map_add]
     exact add_mem_add (ih ha) (inside _ hu)
 
 def reserve (r h : ℕ) := 2*(6^h*7^h*outer r)
 
-lemma packing_far (pr : p.Prime) (den : 6^h < p) (pb : P ⊆ B)
+omit [Finite G] in
+lemma packing_far (pr : (Nat.card G).minFac = p) (den : 6^h < p) (pb : P ⊆ B)
     (cv : Covers A (V+V) P e) (r b : ℕ) :
     (∃ Y ⊆ V, (V \ Y).card ≤ 2*b+3 ∧ (∀ y ∈ Y, y ≠ 0) ∧
         (∀ y ∈ Y, Isolated V B (outer r) y) ∧ Far V Y B (outer r) h) ∨
-    (∃ U : Finset (ZMod p), 0 ∈ U ∧ U.card+b < V.card ∧
+    (∃ U : Finset G, 0 ∈ U ∧ U.card+b < V.card ∧
       (divisions B h).card ≤ (6^h+1)*B.card ∧
       Covers A (U+U) (divisions B h) (e+2*(2*reserve r h))) := by
-  have : Fact p.Prime := ⟨pr⟩
   let F := (reserve r h) • signed (divisions B h)
   let C := V.filter (Relative.paired V F)
   by_cases low : C.card ≤ 2*b+2
@@ -80,10 +100,9 @@ lemma packing_far (pr : p.Prime) (den : 6^h < p) (pb : P ⊆ B)
       have v := Nat.le_mul_of_pos_left (outer r) u
       unfold reserve; omega
     intro y hy a ha ne j jp jl g
-    have jn : (j : ZMod p) ≠ 0 := fun f =>
-      (Nat.not_dvd_of_pos_of_lt jp (jl.trans_lt den)) ((ZMod.natCast_eq_zero_iff j p).mp f)
+    have cop := Nat.coprime_of_lt_minFac jp.ne' ((jl.trans_lt den).trans_eq pr.symm)
     have eq := div_cost g jl
-    rw [nsmul_eq_mul, inv_mul_cancel_left₀ jn] at eq
+    rw [undo_apply j cop] at eq
     exact ne (iso _ hy _ ha eq)
   right
   obtain ⟨S, _, sz, pack⟩ := Relative.packing V (F := F) (Cost.zero _ _)
@@ -97,7 +116,7 @@ lemma packing_far (pr : p.Prime) (den : 6^h < p) (pb : P ⊆ B)
     unfold Cost
     rw [mul_comm, mul_nsmul]
     exact hu
-  refine ⟨insert 0 S, mem_insert_self _ _, by have := card_insert_le (0:ZMod p) S; omega, ?_, ?_⟩
+  refine ⟨insert 0 S, mem_insert_self _ _, by have := card_insert_le (0:G) S; omega, ?_, ?_⟩
   · unfold divisions
     exact (card_biUnion_le_card_mul _ _ B.card (fun _ _ => card_image_le)).trans_eq
       (by rw [card_range])

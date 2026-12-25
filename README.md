@@ -11,13 +11,13 @@ The [paper](GREEN27.pdf) gives the proof and a guide to the Lean declarations. I
 
 If $A$ has no unique sums and $|A|\sim m(p)$, the [inverse theorem](INVERSE.md) gives a progression-free subset $C\subseteq A$ such that $A$ differs from a translate of $C+C$ in $o(|A|)$ elements.
 
-**[Second-order bounds](SECOND.md).** Write $T=\log_3 p$. For $\lfloor T\rfloor\ge160003$ we prove
+**[Second-order bounds](SECOND.md).** For $T=\log_3 p\ge20$ we prove
 
 $$
-m(p)-T^2/2\le T^{3/2}+3T^{5/4}+163T.
+m(p)-T^2/2\le (2\lfloor\log_2 T\rfloor+56)T.
 $$
 
-The coefficient $1$ is sharp within the cyclic construction. We also improve the effective lower bound. The sign of the unrestricted second term remains open.
+The error has order $T\log T$ within the two-column family. The eventual sign of $m(p)-T^2/2$ remains open.
 
 ## Verification
 
@@ -29,7 +29,7 @@ lake build
 lake env leanchecker --fresh -v Solution
 ```
 
-[Solution](Solution.lean) proves `Green27.green_27.equivalent`. The default build also checks [Stability](Stability.lean) and [Second](Second.lean). The separate [Challenge](Challenge.lean) contains the only `sorry` and can be built with `lake build Challenge`.
+[Solution](Solution.lean) proves `Green27.green_27.equivalent`. The default build also checks [Stability](Stability.lean), [Second](Second.lean) and [Beat](Beat.lean). The separate [Challenge](Challenge.lean) contains the only `sorry` and can be built with `lake build Challenge`.
 
 An independent agent checked the statement against [Formal Conjectures](https://github.com/google-deepmind/formal-conjectures/blob/5f2098d5aa4410777edbbc2d49b5b8671eec7835/FormalConjectures/GreensOpenProblems/27.lean) and replayed the proof before pruning. See the [formalization record](formalization.yaml). No human review is claimed.
 

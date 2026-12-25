@@ -8,19 +8,77 @@ $$
 
 ## Upper bounds
 
-**[Theorem](Second/One.lean#L100) (proved in Lean).** If $\lfloor T\rfloor\ge160003$, then
+**[Theorem](Beat.lean#L118) (proved in Lean).** For $T\ge20$,
 
 $$
-D\le T^{3/2}+3T^{5/4}+163T.
+m(p)-T^2/2\le (2\lfloor\log_2 T\rfloor+56)T.
 $$
 
-**Comparison.** [Li, Corollary 8.2](https://doi.org/10.5281/zenodo.25440649) gives $D\le 2T^{3/2}+O(T)$. The cyclic construction below halves the coefficient of $T^{3/2}$. Its next error term is of order $T^{5/4}$. A [second construction](Second/Upper.lean#L111) gives $D\le\sqrt2\,T^{3/2}+70T$ for $T\ge256$.
+Put $L=\lfloor T\rfloor$ and $k=\lfloor\log_2 T\rfloor=\lfloor\log_2 L\rfloor$. The [integer bound](Beat.lean#L98) is
+
+$$
+2m(p)\le (L+2k+23)(L+2k+24).
+$$
+
+We construct $A=S+S$ from a seed of size at most $L+2k+23$. Each extra seed element adds at most $|S|$ sums, so $O(\log T)$ extra elements cost $O(T\log T)$ sums. For each $\varepsilon>0$, the [upper bound](Beat.lean#L81) gives $D<\varepsilon T^{3/2}$ for all sufficiently large primes.
 
 **Definition.** Call $S$ weakly ternary-balanced if for each $x\in S$ there are $u,v,w\in S$ with $3x=u+v+w$ and $(u,v,w)\ne(x,x,x)$.
 
 **[Pairing lemma](Second/Seed.lean#L55) (proved in Lean).** For $p>3$, if $S$ is weakly ternary-balanced then $S+S$ has no uniquely represented sum. In particular, $S+S$ is admissible whenever the seed is also **nonempty**.
 
 **Proof.** The size condition follows because a singleton has no alternative triple. Write a sum of two elements of $S+S$ as a sum of four elements of $S$. If all three pairings give the same unordered pair, cancellation forces at least three of the four terms to coincide. Write the pair as $\{2x,x+y\}$. In an alternative triple for $3x$, some summand $u$ lies outside $\{x,2x-y\}$. Otherwise, if $r$ of the summands differ from $x$, then $r(x-y)=0$ with $1\le r\le3$, which is impossible. Pair $u$ with $y$. The sum $u+y$ differs from both original sums.
+
+### The two-column seed
+
+Write $q_i=\lfloor p/3^i\rfloor$. Tripling a difference shifts both indices back one place, up to a small error. We can split the shifted difference in two and still have room for the error. For any intermediate index $u$,
+
+$$
+3(q_i-q_j)=(q_{i-1}-q_u)+(q_u-q_{j-1})+e,\qquad |e|\le2.
+$$
+
+If the two gaps on the right are equal, the gap on the left is twice as long. The construction uses this freedom to double the step size.
+
+Take $b=\lfloor(L-4)/4\rfloor$ and $N=4b+2$. Use two columns of $2b+1$ rows. To [order the rows](Beat/Orbit.lean#L258), start with doubling modulo $2b+1$. For the least row $s$ of each cycle other than $\{0\}$, swap the outputs $s-1$ and $s$. The swaps join the cycles into one.
+
+Starting at row zero, follow the cycle backwards. Fill the front column with $q_1,q_3,\ldots,q_{N-1}$ and the back column with $q_N,q_2,q_4,\ldots,q_{N-2}$.
+
+Now take differences between consecutive rows in numerical order, including the last and first. Up to rounding, three times a [back difference](Beat/Letters.lean#L145) is a sum of [one, two or three](Beat/Columns.lean#L96) consecutive front differences. When all three summands are needed, we [correct the middle difference](Beat/Columns.lean#L148) to absorb the error. A [tripled front difference](Beat/Letters.lean#L98) uses a back difference, a term from $\{0,\pm q_N\}$ and a digit from $[-9,9]$.
+
+To give $q_N$ a replacement triple, start at the back entry of row $z=b+1$. Each [step](Beat/Links.lean#L94) adds a front entry and the back entry at row $x=\lfloor(z-1)/2\rfloor$. The front entry links the two back entries using at most one difference in each column. Replace $z$ by $x$. Since $x+1=\lfloor(z+1)/2\rfloor$, we reach row zero in $\lfloor\log_2(b+2)\rfloor$ steps. The substitution for $-q_N$ needs only $-q_1$, the first front difference and a digit.
+
+With $r=L-N-2\in\{0,1,2,3\}$, the [seed](Beat/Short.lean#L118) consists of the differences, the interval, both signs of $q_N,\ldots,q_{N+r}$, $\pm q_1$, the back entry of row $b+1$ and the path. It is weakly ternary-balanced and [has size](Beat/Short.lean#L206)
+
+$$
+|S|\le N+19+2(r+1)+3+2\lfloor\log_2(b+2)\rfloor\le L+2k+23.
+$$
+
+Counting unordered pairs gives the integer bound. Since $k\ge4$, we have $(2k+24)^2\le64\cdot2^k\le64T$. Expanding $(T+2k+24)^2/2$ gives the stated coefficient.
+
+### Why the logarithm is necessary in this family
+
+**[Theorem](Beat.lean#L230) (proved in Lean).** For all sufficiently large primes, every weakly ternary-balanced [two-column layout](Beat/Short.lean#L181) with at least two elements satisfies
+
+$$
+|S+S|-T^2/2\ge T\log_3(L/57).
+$$
+
+Let $J$ be the set of distinct front differences after correction. Each has a replacement triple drawing on the same set of 19 digits. The [rotor count](Beat/Rotors.lean#L285) gives
+
+$$
+|J|p\le19\cdot3^{|S|}.
+$$
+
+Balance alone gives $|S|\ge T$. At most $L/2$ elements come from the back column. The layout allows at most $11+2k$ elements outside the columns and interval. That leaves at least $L/3$ distinct front differences for large $L$. Taking logarithms gives $|S|\ge T+\log_3(L/57)$.
+
+How much can repeated sums save? For large $p$, the [collision count](Beat/Savings.lean#L207) loses at most $|S|/2$ of the $|S|(|S|+1)/2$ unordered pairs. Hence [the sumset](Beat/Savings.lean#L386) has size at least $|S|^2/2$. Squaring the seed estimate gives the lower bound. The two bounds agree in order within this family.
+
+## Earlier upper bounds
+
+[Li, Corollary 8.2](https://doi.org/10.5281/zenodo.25440649) gives $D\le 2T^{3/2}+O(T)$. The [two-gap seed](Second/Upper.lean#L111) gives $D\le\sqrt2\,T^{3/2}+70T$ for $T\ge256$. The [cyclic seed](Second/One.lean#L100) gives, for $\lfloor T\rfloor\ge160003$,
+
+$$
+D\le T^{3/2}+3T^{5/4}+163T.
+$$
 
 ### The cyclic seed
 
@@ -130,7 +188,7 @@ $$
 D\ge-600000\,\frac{b}{2^b}T^2.
 $$
 
-The same rate works in the [effective inverse theorem](INVERSE.md#effective-bounds). The index tends to infinity and the rate tends to zero. The [joint statement](Second.lean) gives both bounds for all sufficiently large primes.
+The same rate works in the [effective inverse theorem](INVERSE.md#effective-bounds). The index tends to infinity and the rate tends to zero. The [joint statement](Second.lean#L39) pairs this lower bound with the earlier cyclic upper bound for all sufficiently large primes.
 
 **Proof idea.** The descent in the inverse theorem tests multiples up to $6^h$ at depth $h$. After packing nearby points it must represent errors using marks of the form $x/j$ for $1\le j\le6^h$. Keeping a copy of the alphabet for each divisor costs a factor of up to $6^h$ in the bound for its size at each restart.
 
@@ -188,4 +246,4 @@ Use all $R_i$ for $0\le i\le M$, the terms $-q_j$ for $0\le j\le a$ or $j=r+us$ 
 
 ## Open question
 
-What is the first term after $T^2/2$ in the asymptotic expansion of $m(p)$? The bounds leave both the order and the eventual sign of $D$ open.
+Is $m(p)$ eventually above $T^2/2$, eventually below it, or neither? The lower bound of order $T\log T$ uses the two-column layout. For the unrestricted minimum, both the order and the eventual sign of $D$ remain open.

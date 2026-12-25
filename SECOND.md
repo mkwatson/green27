@@ -320,8 +320,8 @@ Use all $R_i$ for $0\le i\le M$, the terms $-q_j$ for $0\le j\le a$ or $j=r+us$ 
 
 ## Open question
 
-Is there an absolute constant $C$ such that $D\le CT$ for every sufficiently large prime? Equivalently, can we always find a weakly ternary-balanced seed of size at most $T+O(1)$?
+The [density theorem](DENSITY.md) rules out a uniform linear upper bound. For every fixed $C$, almost all primes satisfy both $D>CT$ and $b(p)>T+C$.
 
-At the other extreme, does $D\ge cT\log T$ hold for some $c>0$ and every sufficiently large prime? This would require $b(p)-T$ to have order $\log T$ across all primes. It would also [imply](Sign.lean#L111) that only finitely many primes satisfy $4p=3^n+1$.
+Does $D\ge cT\log T$ hold for some $c>0$ and every sufficiently large prime? This would require $b(p)-T$ to have order $\log T$ across all primes. It would also [imply](Sign.lean#L111) that only finitely many primes satisfy $4p=3^n+1$.
 
 The two-column lower bound applies only to that construction. The order could lie strictly between $T$ and $T\log T$ or vary with the sequence of primes.

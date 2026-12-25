@@ -79,7 +79,7 @@ $$
 
 For $b\ge5000$ we have $D\ge-\rho(p)T^2$. Under the same hypothesis, if $\rho(p)\le\delta\le 1/1000$, the [ternary relations](Stability/Ternary.lean#L118) hold for every admissible $A$ of size at most $(1/2+\delta)T^2$. The rate $\rho(p)$ [tends to zero](Second/Lower/Remainder.lean#L146). See [the argument with a common denominator](SECOND.md#effective-lower-bound) for the improvement over the [earlier estimate](Stability/Remainder.lean).
 
-For every $\varepsilon>0$, the [second-order lower bound](SECOND.md#the-sign-of-the-second-term) gives $D\ge (3/2-\varepsilon)T$ for all sufficiently large primes. Is $D=O(T)$ uniformly over primes?
+For every $\varepsilon>0$, the [second-order lower bound](SECOND.md#the-sign-of-the-second-term) gives $D\ge (3/2-\varepsilon)T$ for all sufficiently large primes. The [density theorem](DENSITY.md) gives $D/T\to\infty$ along almost all primes.
 
 ## Small primes
 

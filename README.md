@@ -20,7 +20,9 @@ $$
 
 Let $b(p)$ be the least size of a [weakly ternary-balanced seed](SECOND.md#the-minimum-seed) with at least two elements. We prove $D\sim (b(p)-T+1/2)T$. For primes with $4p=3^n+1$, the [linear term](SECOND.md#primes-with-a-linear-second-term) is $D=(1/2+\log_3 4+o(1))T$.
 
-Within the two-column family, the optimal error has order $T\log T$. It remains [open](SECOND.md#open-question) whether the unrestricted minimum satisfies $D=O(T)$ uniformly over primes.
+Within the two-column family, the optimal error has order $T\log T$.
+
+**[Density theorem](DENSITY.md).** For every fixed real $C$, the primes with $D\le CT$ have relative density zero. Thus $D/T$ tends to infinity along almost all primes.
 
 ## Verification
 
@@ -33,7 +35,7 @@ lake env leanchecker --fresh -v Solution
 lake env leanchecker --fresh -v Sign
 ```
 
-[Solution](Solution.lean) proves `Green27.green_27.equivalent`. The default build also checks [Stability](Stability.lean), [Second](Second.lean), [Beat](Beat.lean) and [Sign](Sign.lean). The separate [Challenge](Challenge.lean) contains the only `sorry` and can be built with `lake build Challenge`.
+[Solution](Solution.lean) proves `Green27.green_27.equivalent`. The default build also checks [Stability](Stability.lean), [Second](Second.lean), [Beat](Beat.lean), [Sign](Sign.lean) and [Density](Density.lean). The separate [Challenge](Challenge.lean) contains the only `sorry` and can be built with `lake build Challenge`.
 
 An independent agent checked the statement against [Formal Conjectures](https://github.com/google-deepmind/formal-conjectures/blob/5f2098d5aa4410777edbbc2d49b5b8671eec7835/FormalConjectures/GreensOpenProblems/27.lean) and replayed the proof before pruning. See the [formalization record](formalization.yaml). No human review is claimed.
 

@@ -79,11 +79,9 @@ $$
 
 For $b\ge5000$ we have $D\ge-\rho(p)T^2$. Under the same hypothesis, if $\rho(p)\le\delta\le 1/1000$, the [ternary relations](Stability/Ternary.lean#L118) hold for every admissible $A$ of size at most $(1/2+\delta)T^2$. The rate $\rho(p)$ [tends to zero](Second/Lower/Remainder.lean#L146). See [the argument with a common denominator](SECOND.md#effective-lower-bound) for the improvement over the [earlier estimate](Stability/Remainder.lean).
 
-**Open question.** What is the order of $D$ for the unrestricted minimum? Even its eventual sign is unknown.
+For every $\varepsilon>0$, the [second-order lower bound](SECOND.md#the-sign-of-the-second-term) gives $D\ge (3/2-\varepsilon)T$ for all sufficiently large primes. Is $D=O(T)$ uniformly over primes?
 
 ## Small primes
-
-**Numerical check.** For small primes the structure is rarely exact. Among the minimizers we checked, an exhaustive search over $C\subseteq A$ and $t\in\mathbb F_p$ found $A=t+C+C$ with $C$ progression-free only at $p=3$ and $p=61$, with $t=0$ and bases $\{0,1\}$ and $\{0,1,3,21,55\}$. No small minimizer meets the size cutoff even at $\delta=1/1000$, so the theorem says nothing about them.
 
 **Counterexample for small primes.** The conclusion for minimizers fails at $p=3$. The full field is minimal. In a two-element set the sum of the two distinct elements has only one unordered representation. In the full field each residue has two. With $\delta=1/1000$ the size bounds force $|X|=|W|=1$, so no $u\in W$ can differ from $x\in X$.
 

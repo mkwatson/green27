@@ -1,6 +1,6 @@
 name = "green27"
 version = "0.1.0"
-defaultTargets = ["Solution", "Stability", "Second", "Beat"]
+defaultTargets = ["Solution", "Stability", "Second", "Beat", "Sign"]
 
 [[require]]
 name = "mathlib"
@@ -36,6 +36,9 @@ name = "Second"
 
 [[lean_lib]]
 name = "Beat"
+
+[[lean_lib]]
+name = "Sign"
 
 [[lean_lib]]
 name = "Challenge"

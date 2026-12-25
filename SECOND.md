@@ -6,6 +6,82 @@ $$
 T=\log_3 p,\qquad D=m(p)-T^2/2.
 $$
 
+## The sign of the second term
+
+For every $\varepsilon>0$ and all sufficiently large primes, the [lower bound](Sign.lean#L41) and [upper bound](Beat.lean#L118) give
+
+$$
+(3/2-\varepsilon)T\le D\le (2\lfloor\log_2 T\rfloor+56)T.
+$$
+
+In particular, $m(p)$ eventually exceeds $T^2/2$. With $L=\lfloor T\rfloor$, [rounding](Sign.lean#L153) gives
+
+$$
+m(p)\ge \frac{(L+2)(L+3)}2-o(T).
+$$
+
+## The minimum seed
+
+**Definition.** Call a seed $S\subseteq\mathbb F_p$ weakly ternary-balanced if for each $x\in S$ there are $u,v,w\in S$ with $3x=u+v+w$ and $(u,v,w)\ne(x,x,x)$.
+
+Let $b(p)$ be the [least size](Sign/Order.lean#L17) of such a seed with at least two elements. Write $h=b(p)-T$. For all sufficiently large primes, [every such seed](Sign.lean#L127) has at least $T+1$ elements, so $h\ge 1$. The [seed theorem](Sign.lean#L222) states that
+
+$$
+D\sim \bigl(b(p)-T+1/2\bigr)T.
+$$
+
+The ratio tends to one even when $h$ stays bounded.
+
+For the upper bound, take a smallest seed $S$. By the [pairing lemma](Second/Seed.lean#L55), $S+S$ is admissible for $p>3$. The [two-column construction](#the-two-column-seed) gives $h=O(\log T)$, so counting unordered pairs yields
+
+$$
+m(p)\le \frac{b(p)(b(p)+1)}2
+=\frac{T^2}2+(h+1/2)T+O((\log T)^2).
+$$
+
+### Where the lower bound comes from
+
+A set of size $s$ has $s(s+1)/2$ unordered pairs, including doubles. At $s=T+1$ this expression is $T^2/2+3T/2+1$. This is where the $3/2$ comes from. The hard part is to account for the extra element and bound the loss of pairs.
+
+Start with a minimizer $A$. The [inverse theorem](INVERSE.md) approximates a translate of $A$ by a sumset $W+W$. Put $s=|W|$. The [refinement](Sign/Reduction.lean#L18) controls two ways the pair count can go wrong.
+
+* **Missing sums.** Suppose $x,y\in W$ but $x+y$ is absent from the translated set. Whenever $x+c$ and $y+c$ are present, their sum needs a second representation. The obvious choice $(x+y)+2c$ is unavailable. [Counting the alternatives](Sign/Charge.lean#L17) shows that at most $\eta T$ uniquely represented sums of $W$ are missing, for any fixed $\eta>0$ and all sufficiently large $p$.
+* **Repeated sums.** After a [translation](Sign/Charge.lean#L75), sums of elements of $W$ with coefficients in $\{0,1,2\}$ cover the field. A collision $x+y=u+v$ between distinct pairs makes two digit patterns agree in value. At most four elements occur, so we can discard at least one in every $3^4=81$ patterns without losing any values. For disjoint collisions the savings multiply. Since $3^s$ patterns must cover $3^T$ values, only $O(s-T)$ collisions can be disjoint. Take a maximal such family. Every other collision meets it, and each element has [few partners](Sign/Remainder.lean#L47) in collisions.
+
+Together these estimates give the [pair count](Sign/Remainder.lean#L68)
+
+$$
+m(p)+\eta T\ge \frac{T^2}2+\frac T2+(s-T)(1-\eta)T.
+$$
+
+Why must $s\ge T+1$? If $W$ is balanced, we can [remove one element](Sign/Density.lean#L186) and still cover the field with ternary sums after a translation. Thus $3^{s-1}\ge p$. Otherwise we can [complete the seed](Sign/Extend.lean#L74) by adding at most three elements. At least half the elements of $W$ then have replacements $3x=r+r+c$ with the same $r$. [Counting these replacements](Sign/Density.lean#L129) gives $sp\le 2\cdot 3^{s+3}$. Hence $s-T\ge\log_3(s/2)-3$, which tends to infinity.
+
+Substituting $s-T\ge1$ in the pair count gives $D\ge(3/2-2\eta)T$ for $0<\eta<1$. Since $T$ is never an integer for $p>3$, we also have $s\ge L+2$. This gives the rounded bound above.
+
+The same argument proves the [seed theorem](Sign/Order.lean#L134). If $W$ is balanced, then $h\le s-T$. Otherwise $h\le s-T+3$, and the extra three are negligible because $s-T$ tends to infinity. In either case the pair count gives $D\ge(1-o(1))(h+1/2)T$.
+
+## Primes with a linear second term
+
+Suppose $4p=3^n+1$. Then $n$ is odd and $(-3)^n=1$ in $\mathbb F_p$. The powers $1,-3,\ldots,(-3)^{n-1}$ form a [balanced seed](Sign/Cycle.lean#L15) since
+
+$$
+3x=(-3x)+(-3x)+9x.
+$$
+
+Thus $m(p)\le n(n+1)/2$. Since $3^{n-2}<p<3^{n-1}$, we have $n=L+2$. The [rounded bound matches](Sign.lean#L195) to within $o(T)$. For every $\varepsilon>0$ and every sufficiently large prime of this form,
+
+$$
+\frac{n(n+1)}2-\varepsilon T\le m(p)\le \frac{n(n+1)}2.
+$$
+
+Since $n-T=\log_3(4-1/p)$, this gives
+
+$$
+D=\left(\frac12+\log_3 4+o(1)\right)T.
+$$
+
+The estimate does not assume that there are infinitely many such primes.
+
 ## Upper bounds
 
 **[Theorem](Beat.lean#L118) (proved in Lean).** For $T\ge20$,
@@ -21,8 +97,6 @@ $$
 $$
 
 We construct $A=S+S$ from a seed of size at most $L+2k+23$. Each extra seed element adds at most $|S|$ sums, so $O(\log T)$ extra elements cost $O(T\log T)$ sums. For each $\varepsilon>0$, the [upper bound](Beat.lean#L81) gives $D<\varepsilon T^{3/2}$ for all sufficiently large primes.
-
-**Definition.** Call $S$ weakly ternary-balanced if for each $x\in S$ there are $u,v,w\in S$ with $3x=u+v+w$ and $(u,v,w)\ne(x,x,x)$.
 
 **[Pairing lemma](Second/Seed.lean#L55) (proved in Lean).** For $p>3$, if $S$ is weakly ternary-balanced then $S+S$ has no uniquely represented sum. In particular, $S+S$ is admissible whenever the seed is also **nonempty**.
 
@@ -246,4 +320,8 @@ Use all $R_i$ for $0\le i\le M$, the terms $-q_j$ for $0\le j\le a$ or $j=r+us$ 
 
 ## Open question
 
-Is $m(p)$ eventually above $T^2/2$, eventually below it, or neither? The lower bound of order $T\log T$ uses the two-column layout. For the unrestricted minimum, both the order and the eventual sign of $D$ remain open.
+Is there an absolute constant $C$ such that $D\le CT$ for every sufficiently large prime? Equivalently, can we always find a weakly ternary-balanced seed of size at most $T+O(1)$?
+
+At the other extreme, does $D\ge cT\log T$ hold for some $c>0$ and every sufficiently large prime? This would require $b(p)-T$ to have order $\log T$ across all primes. It would also [imply](Sign.lean#L111) that only finitely many primes satisfy $4p=3^n+1$.
+
+The two-column lower bound applies only to that construction. The order could lie strictly between $T$ and $T\log T$ or vary with the sequence of primes.

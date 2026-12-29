@@ -21,9 +21,32 @@ module
 public import Mathlib.Analysis.Asymptotics.AsymptoticEquivalent
 public import Mathlib.Data.ZMod.Basic
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
-public import FormalConjecturesForMathlib.Combinatorics.Basic
+public import Mathlib.Algebra.Group.Defs
+public import Mathlib.Data.Finset.Basic
 
 @[expose] public section
+
+section
+
+variable {α : Type*} [AddCommMonoid α]
+
+/--
+`allUniqueSums A` is the set of elements in `α` that can be written as the sum of exactly one
+unordered pair of elements from `A`.
+-/
+def allUniqueSums (A : Set α) : Set α :=
+  { n | ∃ p : α × α, p.1 ∈ A ∧ p.2 ∈ A ∧ p.1 + p.2 = n ∧
+      ∀ a₁ ∈ A, ∀ a₂ ∈ A, a₁ + a₂ = n → (a₁ = p.1 ∧ a₂ = p.2) ∨ (a₁ = p.2 ∧ a₂ = p.1) }
+
+/--
+A set `A` has no unique representation in its sumset `A + A` if for every pair of elements
+`a₁, a₂ ∈ A`, there exist another pair of elements `b₁, b₂ ∈ A` such that `a₁ + a₂ = b₁ + b₂`
+and `{a₁, a₂} ≠ {b₁, b₂}`.
+-/
+def HasNoUniqueRepresentation {α : Type*} [AddCommMonoid α] (A : Finset α) : Prop :=
+  allUniqueSums (A : Set α) = ∅
+
+end
 
 open Asymptotics Filter
 
